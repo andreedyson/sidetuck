@@ -84,7 +84,17 @@ Open Settings from the gear icon at the bottom-right corner of the drawer (or th
 
 ## Install
 
-### Requirements
+### Homebrew (recommended)
+
+```sh
+brew install --cask andreedyson/tap/sidetuck
+```
+
+> **Unsigned open-source build:** If macOS Gatekeeper blocks launch, run `xattr -dr com.apple.quarantine /Applications/Sidetuck.app` (or install with `brew install --cask --no-quarantine andreedyson/tap/sidetuck`).
+
+To update later, run `brew upgrade --cask sidetuck`.
+
+### Requirements (build from source)
 - **macOS 15 (Sequoia)** or later
 - **Xcode Command Line Tools** — full Xcode is **not** required:
   ```sh
