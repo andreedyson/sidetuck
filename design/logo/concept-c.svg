@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- Main macOS continuous squircle clip (824x824 at 100,100, r=186) -->
+    <clipPath id="squircle-clip">
+      <path d="M 384.3 100.0 L 639.7 100.0 C 721.5 100.0 762.5 100.0 799.4 112.2 C 853.8 130.1 893.9 170.2 911.8 224.6 C 924.0 261.5 924.0 302.5 924.0 384.3 L 924.0 639.7 C 924.0 721.5 924.0 762.5 911.8 799.4 C 893.9 853.8 853.8 893.9 799.4 911.8 C 762.5 924.0 721.5 924.0 639.7 924.0 L 384.3 924.0 C 302.5 924.0 261.5 924.0 224.6 911.8 C 170.2 893.9 130.1 853.8 112.2 799.4 C 100.0 762.5 100.0 721.5 100.0 639.7 L 100.0 384.3 C 100.0 302.5 100.0 261.5 112.2 224.6 C 130.1 170.2 170.2 130.1 224.6 112.2 C 261.5 100.0 302.5 100.0 384.3 100.0 Z"/>
+    </clipPath>
+
+    <!-- Clip for tilted ivory slip -->
+    <clipPath id="slip-clip">
+      <rect x="202" y="228" width="548" height="568" rx="64" transform="rotate(-8.5 476 512)"/>
+    </clipPath>
+
+    <!-- Deep Japanese Indigo-Ink ground -->
+    <linearGradient id="indigo-ink" x1="340" y1="100" x2="580" y2="924" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#313364"/>
+      <stop offset="48%" stop-color="#1E2046"/>
+      <stop offset="100%" stop-color="#12132D"/>
+    </linearGradient>
+
+    <!-- Subtle indigo dome illumination -->
+    <radialGradient id="indigo-glow" cx="290" cy="190" r="560" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#818CF8" stop-opacity="0.18"/>
+      <stop offset="56%" stop-color="#6366F1" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Warm Cotton-Parchment Slip -->
+    <linearGradient id="slip-paper" x1="250" y1="220" x2="620" y2="800" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFDF8"/>
+      <stop offset="56%" stop-color="#F7F1E5"/>
+      <stop offset="100%" stop-color="#E5DBCA"/>
+    </linearGradient>
+
+    <!-- Top-lit Matte Satin Emerald Seal Dot (consistent overhead light, tactile editorial craft) -->
+    <linearGradient id="emerald-ink" x1="322" y1="316" x2="322" y2="404" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22CA90"/>
+      <stop offset="52%" stop-color="#10B27B"/>
+      <stop offset="100%" stop-color="#0B8B60"/>
+    </linearGradient>
+
+    <!-- Sculpted Warm Burnished-Amber / Ochre Side-Pocket Flap -->
+    <linearGradient id="pocket-amber" x1="740" y1="100" x2="740" y2="924" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8C268"/>
+      <stop offset="20%" stop-color="#E99E36"/>
+      <stop offset="66%" stop-color="#C8751A"/>
+      <stop offset="100%" stop-color="#964F0C"/>
+    </linearGradient>
+
+    <!-- Subtle studio side-curvature lighting across the amber pocket -->
+    <linearGradient id="pocket-contour" x1="594" y1="512" x2="924" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFEAC0" stop-opacity="0.34"/>
+      <stop offset="12%" stop-color="#FFFFFF" stop-opacity="0.10"/>
+      <stop offset="68%" stop-color="#5A2B00" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#3B1900" stop-opacity="0.28"/>
+    </linearGradient>
+
+    <!-- Curved pocket lip bevel highlight -->
+    <linearGradient id="lip-specular" x1="620" y1="100" x2="620" y2="924" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF2D4" stop-opacity="0.90"/>
+      <stop offset="32%" stop-color="#FFE0A6" stop-opacity="0.65"/>
+      <stop offset="76%" stop-color="#F2B454" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#763B06" stop-opacity="0.45"/>
+    </linearGradient>
+
+    <!-- Outer squircle inner rim bevel -->
+    <linearGradient id="outer-rim" x1="512" y1="100" x2="512" y2="924" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="18%" stop-color="#FFFFFF" stop-opacity="0.10"/>
+      <stop offset="86%" stop-color="#000000" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.08"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Ultra-smooth 10-layer drop shadow under squircle (zero banding) -->
+  <g>
+    <path d="M 384.3 100.0 L 639.7 100.0 C 721.5 100.0 762.5 100.0 799.4 112.2 C 853.8 130.1 893.9 170.2 911.8 224.6 C 924.0 261.5 924.0 302.5 924.0 384.3 L 924.0 639.7 C 924.0 721.5 924.0 762.5 911.8 799.4 C 893.9 853.8 853.8 893.9 799.4 911.8 C 762.5 924.0 721.5 924.0 639.7 924.0 L 384.3 924.0 C 302.5 924.0 261.5 924.0 224.6 911.8 C 170.2 893.9 130.1 853.8 112.2 799.4 C 100.0 762.5 100.0 721.5 100.0 639.7 L 100.0 384.3 C 100.0 302.5 100.0 261.5 112.2 224.6 C 130.1 170.2 170.2 130.1 224.6 112.2 C 261.5 100.0 302.5 100.0 384.3 100.0 Z" fill="#000000" opacity="0.011" transform="translate(512, 545) scale(1.036) translate(-512, -512)"/>
+    <path d="M 384.3 100.0 L 639.7 100.0 C 721.5 100.0 762.5 100.0 799.4 112.2 C 853.8 130.1 893.9 170.2 911.8 224.6 C 924.0 261.5 924.0 302.5 924.0 384.3 L 924.0 639.7 C 924.0 721.5 924.0 762.5 911.8 799.4 C 893.9 853.8 853.8 893.9 799.4 911.8 C 762.5 924.0 721.5 924.0 639.7 924.0 L 384.3 924.0 C 302.5 924.0 261.5 924.0 224.6 911.8 C 170.2 893.9 130.1 853.8 112.2 799.4 C 100.0 762.5 100.0 721.5 100.0 639.7 L 100.0 384.3 C 100.0 302.5 100.0 261.5 112.2 224.6 C 130.1 170.2 170.2 130.1 224.6 112.2 C 261.5 100.0 302.5 100.0 384.3 100.0 Z" fill="#000000" opacity="0.014" transform="translate(512, 542) scale(1.032) translate(-512, -512)"/>
+    <path d="M 384.3 100.0 L 639.7 100.0 C 721.5 100.0 762.5 100.0 799.4 112.2 C 853.8 130.1 893.9 170.2 911.8 224.6 C 924.0 261.5 924.0 302.5 924.0 384.3 L 924.0 639.7 C 924.0 721.5 924.0 762.5 911.8 799.4 C 893.9 853.8 853.8 893.9 799.4 911.8 C 762.5 924.0 721.5 924.0 639.7 924.0 L 384.3 924.0 C 302.5 924.0 261.5 924.0 224.6 911.8 C 170.2 893.9 130.1 853.8 112.2 799.4 C 100.0 762.5 100.0 721.5 100.0 639.7 L 100.0 384.3 C 100.0 302.5 100.0 261.5 112.2 224.6 C 130.1 170.2 170.2 130.1 224.6 112.2 C 261.5 100.0 302.5 100.0 384.3 100.0 Z" fill="#000000" opacity="0.017" transform="translate(512, 539) scale(1.028) translate(-512, -512)"/>
+    <path d="M 384.3 100.0 L 639.7 100.0 C 721.5 100.0 762.5 100.0 799.4 112.2 C 853.8 130.1 893.9 170.2 911.8 224.6 C 924.0 261.5 924.0 302.5 924.0 384.3 L 924.0 639.7 C 924.0 721.5 924.0 762.5 911.8 799.4 C 893.9 853.8 853.8 893.9 799.4 911.8 C 762.5 924.0 721.5 924.0 639.7 924.0 L 384.3 924.0 C 302.5 924.0 261.5 924.0 224.6 911.8 C 170.2 893.9 130.1 853.8 112.2 799.4 C 100.0 762.5 100.0 721.5 100.0 639.7 L 100.0 384.3 C 100.0 302.5 100.0 261.5 112.2 224.6 C 130.1 170.2 170.2 130.1 224.6 112.2 C 261.5 100.0 302.5 100.0 384.3 100.0 Z" fill="#000000" opacity="0.020" transform="translate(512, 536) scale(1.024) translate(-512, -512)"/>
+    <path d="M 384.3 100.0 L 639.7 100.0 C 721.5 100.0 762.5 100.0 799.4 112.2 C 853.8 130.1 893.9 170.2 911.8 224.6 C 924.0 261.5 924.0 302.5 924.0 384.3 L 924.0 639.7 C 924.0 721.5 924.0 762.5 911.8 799.4 C 893.9 853.8 853.8 893.9 799.4 911.8 C 762.5 924.0 721.5 924.0 639.7 924.0 L 384.3 924.0 C 302.5 924.0 261.5 924.0 224.6 911.8 C 170.2 893.9 130.1 853.8 112.2 799.4 C 100.0 762.5 100.0 721.5 100.0 639.7 L 100.0 384.3 C 100.0 302.5 100.0 261.5 112.2 224.6 C 130.1 170.2 170.2 130.1 224.6 112.2 C 261.5 100.0 302.5 100.0 384.3 100.0 Z" fill="#000000" opacity="0.022" transform="translate(512, 533) scale(1.020) translate(-512, -512)"/>
+    <path d="M 384.3 100.0 L 639.7 100.0 C 721.5 100.0 762.5 100.0 799.4 112.2 C 853.8 130.1 893.9 170.2 911.8 224.6 C 924.0 261.5 924.0 302.5 924.0 384.3 L 924.0 639.7 C 924.0 721.5 924.0 762.5 911.8 799.4 C 893.9 853.8 853.8 893.9 799.4 911.8 C 762.5 924.0 721.5 924.0 639.7 924.0 L 384.3 924.0 C 302.5 924.0 261.5 924.0 224.6 911.8 C 170.2 893.9 130.1 853.8 112.2 799.4 C 100.0 762.5 100.0 721.5 100.0 639.7 L 100.0 384.3 C 100.0 302.5 100.0 261.5 112.2 224.6 C 130.1 170.2 170.2 130.1 224.6 112.2 C 261.5 100.0 302.5 100.0 384.3 100.0 Z" fill="#000000" opacity="0.024" transform="translate(512, 530) scale(1.016) translate(-512, -512)"/>
+    <path d="M 384.3 100.0 L 639.7 100.0 C 721.5 100.0 762.5 100.0 799.4 112.2 C 853.8 130.1 893.9 170.2 911.8 224.6 C 924.0 261.5 924.0 302.5 924.0 384.3 L 924.0 639.7 C 924.0 721.5 924.0 762.5 911.8 799.4 C 893.9 853.8 853.8 893.9 799.4 911.8 C 762.5 924.0 721.5 924.0 639.7 924.0 L 384.3 924.0 C 302.5 924.0 261.5 924.0 224.6 911.8 C 170.2 893.9 130.1 853.8 112.2 799.4 C 100.0 762.5 100.0 721.5 100.0 639.7 L 100.0 384.3 C 100.0 302.5 100.0 261.5 112.2 224.6 C 130.1 170.2 170.2 130.1 224.6 112.2 C 261.5 100.0 302.5 100.0 384.3 100.0 Z" fill="#000000" opacity="0.026" transform="translate(512, 527) scale(1.012) translate(-512, -512)"/>
+    <path d="M 384.3 100.0 L 639.7 100.0 C 721.5 100.0 762.5 100.0 799.4 112.2 C 853.8 130.1 893.9 170.2 911.8 224.6 C 924.0 261.5 924.0 302.5 924.0 384.3 L 924.0 639.7 C 924.0 721.5 924.0 762.5 911.8 799.4 C 893.9 853.8 853.8 893.9 799.4 911.8 C 762.5 924.0 721.5 924.0 639.7 924.0 L 384.3 924.0 C 302.5 924.0 261.5 924.0 224.6 911.8 C 170.2 893.9 130.1 853.8 112.2 799.4 C 100.0 762.5 100.0 721.5 100.0 639.7 L 100.0 384.3 C 100.0 302.5 100.0 261.5 112.2 224.6 C 130.1 170.2 170.2 130.1 224.6 112.2 C 261.5 100.0 302.5 100.0 384.3 100.0 Z" fill="#000000" opacity="0.028" transform="translate(512, 524) scale(1.008) translate(-512, -512)"/>
+    <path d="M 384.3 100.0 L 639.7 100.0 C 721.5 100.0 762.5 100.0 799.4 112.2 C 853.8 130.1 893.9 170.2 911.8 224.6 C 924.0 261.5 924.0 302.5 924.0 384.3 L 924.0 639.7 C 924.0 721.5 924.0 762.5 911.8 799.4 C 893.9 853.8 853.8 893.9 799.4 911.8 C 762.5 924.0 721.5 924.0 639.7 924.0 L 384.3 924.0 C 302.5 924.0 261.5 924.0 224.6 911.8 C 170.2 893.9 130.1 853.8 112.2 799.4 C 100.0 762.5 100.0 721.5 100.0 639.7 L 100.0 384.3 C 100.0 302.5 100.0 261.5 112.2 224.6 C 130.1 170.2 170.2 130.1 224.6 112.2 C 261.5 100.0 302.5 100.0 384.3 100.0 Z" fill="#000000" opacity="0.030" transform="translate(512, 521) scale(1.004) translate(-512, -512)"/>
+    <path d="M 384.3 100.0 L 639.7 100.0 C 721.5 100.0 762.5 100.0 799.4 112.2 C 853.8 130.1 893.9 170.2 911.8 224.6 C 924.0 261.5 924.0 302.5 924.0 384.3 L 924.0 639.7 C 924.0 721.5 924.0 762.5 911.8 799.4 C 893.9 853.8 853.8 893.9 799.4 911.8 C 762.5 924.0 721.5 924.0 639.7 924.0 L 384.3 924.0 C 302.5 924.0 261.5 924.0 224.6 911.8 C 170.2 893.9 130.1 853.8 112.2 799.4 C 100.0 762.5 100.0 721.5 100.0 639.7 L 100.0 384.3 C 100.0 302.5 100.0 261.5 112.2 224.6 C 130.1 170.2 170.2 130.1 224.6 112.2 C 261.5 100.0 302.5 100.0 384.3 100.0 Z" fill="#000000" opacity="0.034" transform="translate(0, 4)"/>
+  </g>
+
+  <!-- Clipped Icon Body -->
+  <g clip-path="url(#squircle-clip)">
+    <!-- Deep Japanese Indigo-Ink Ground -->
+    <rect x="100" y="100" width="824" height="824" fill="url(#indigo-ink)"/>
+    <rect x="100" y="100" width="824" height="824" fill="url(#indigo-glow)"/>
+
+    <!-- Smooth multi-layer shadow cast by tilted ivory slip onto indigo interior -->
+    <g transform="rotate(-8.5 476 512)">
+      <rect x="192" y="260" width="558" height="578" rx="72" fill="#040410" opacity="0.045"/>
+      <rect x="195" y="252" width="555" height="575" rx="70" fill="#040410" opacity="0.065"/>
+      <rect x="197" y="246" width="553" height="572" rx="68" fill="#040410" opacity="0.085"/>
+      <rect x="199" y="240" width="551" height="570" rx="66" fill="#040410" opacity="0.110"/>
+      <rect x="201" y="235" width="549" height="569" rx="65" fill="#040410" opacity="0.145"/>
+      <rect x="202" y="231" width="548" height="568" rx="64" fill="#040410" opacity="0.180" transform="translate(0, 3)"/>
+    </g>
+
+    <!-- Tilted Warm Cotton-Parchment Slip tucking smoothly into the right pocket -->
+    <g transform="rotate(-8.5 476 512)">
+      <rect x="202" y="228" width="548" height="568" rx="64" fill="url(#slip-paper)"/>
+      <!-- Crisp paper top-edge highlight -->
+      <rect x="204" y="230" width="544" height="564" rx="62" fill="none" stroke="#FFFFFF" stroke-opacity="0.90" stroke-width="3.5"/>
+
+      <!-- Tactile Top-Lit Matte Emerald Seal Dot (harmonious overhead light, quiet editorial craft) -->
+      <circle cx="322" cy="360" r="44" fill="#075E42" opacity="0.10" transform="translate(0, 5)"/>
+      <circle cx="322" cy="360" r="44" fill="url(#emerald-ink)"/>
+      <circle cx="322" cy="360" r="42.5" fill="none" stroke="#6EE7B7" stroke-opacity="0.34" stroke-width="2"/>
+    </g>
+
+    <!-- Ultra-velvety 18-step cast shadow hugging the EXACT pocket lip curve (completely banding-free at 1024px) -->
+    <g clip-path="url(#slip-clip)">
+      <path d="M 594 80 C 614 265 656 390 656 512 C 656 634 614 759 594 944 L 960 944 L 960 80 Z" fill="#1C0E02" opacity="0.012" transform="translate(-54, 0)"/>
+      <path d="M 594 80 C 614 265 656 390 656 512 C 656 634 614 759 594 944 L 960 944 L 960 80 Z" fill="#1C0E02" opacity="0.013" transform="translate(-49, 0)"/>
+      <path d="M 594 80 C 614 265 656 390 656 512 C 656 634 614 759 594 944 L 960 944 L 960 80 Z" fill="#1C0E02" opacity="0.014" transform="translate(-44, 0)"/>
+      <path d="M 594 80 C 614 265 656 390 656 512 C 656 634 614 759 594 944 L 960 944 L 960 80 Z" fill="#1C0E02" opacity="0.015" transform="translate(-40, 0)"/>
+      <path d="M 594 80 C 614 265 656 390 656 512 C 656 634 614 759 594 944 L 960 944 L 960 80 Z" fill="#1C0E02" opacity="0.016" transform="translate(-36, 0)"/>
+      <path d="M 594 80 C 614 265 656 390 656 512 C 656 634 614 759 594 944 L 960 944 L 960 80 Z" fill="#1C0E02" opacity="0.017" transform="translate(-32, 0)"/>
+      <path d="M 594 80 C 614 265 656 390 656 512 C 656 634 614 759 594 944 L 960 944 L 960 80 Z" fill="#1C0E02" opacity="0.018" transform="translate(-28, 0)"/>
+      <path d="M 594 80 C 614 265 656 390 656 512 C 656 634 614 759 594 944 L 960 944 L 960 80 Z" fill="#1C0E02" opacity="0.019" transform="translate(-24.5, 0)"/>
+      <path d="M 594 80 C 614 265 656 390 656 512 C 656 634 614 759 594 944 L 960 944 L 960 80 Z" fill="#1C0E02" opacity="0.020" transform="translate(-21, 0)"/>
+      <path d="M 594 80 C 614 265 656 390 656 512 C 656 634 614 759 594 944 L 960 944 L 960 80 Z" fill="#1C0E02" opacity="0.022" transform="translate(-18, 0)"/>
+      <path d="M 594 80 C 614 265 656 390 656 512 C 656 634 614 759 594 944 L 960 944 L 960 80 Z" fill="#1C0E02" opacity="0.024" transform="translate(-15, 0)"/>
+      <path d="M 594 80 C 614 265 656 390 656 512 C 656 634 614 759 594 944 L 960 944 L 960 80 Z" fill="#1C0E02" opacity="0.026" transform="translate(-12, 0)"/>
+      <path d="M 594 80 C 614 265 656 390 656 512 C 656 634 614 759 594 944 L 960 944 L 960 80 Z" fill="#1C0E02" opacity="0.028" transform="translate(-9.5, 0)"/>
+      <path d="M 594 80 C 614 265 656 390 656 512 C 656 634 614 759 594 944 L 960 944 L 960 80 Z" fill="#1C0E02" opacity="0.032" transform="translate(-7, 0)"/>
+      <path d="M 594 80 C 614 265 656 390 656 512 C 656 634 614 759 594 944 L 960 944 L 960 80 Z" fill="#1C0E02" opacity="0.038" transform="translate(-5, 0)"/>
+      <path d="M 594 80 C 614 265 656 390 656 512 C 656 634 614 759 594 944 L 960 944 L 960 80 Z" fill="#1C0E02" opacity="0.046" transform="translate(-3, 0)"/>
+      <path d="M 594 80 C 614 265 656 390 656 512 C 656 634 614 759 594 944 L 960 944 L 960 80 Z" fill="#1C0E02" opacity="0.058" transform="translate(-1.5, 0)"/>
+    </g>
+
+    <!-- Matching smooth pocket shadow falling onto indigo background above & below slip -->
+    <path d="M 594 80 C 614 265 656 390 656 512 C 656 634 614 759 594 944 L 960 944 L 960 80 Z" fill="#050412" opacity="0.05" transform="translate(-28, 0)"/>
+    <path d="M 594 80 C 614 265 656 390 656 512 C 656 634 614 759 594 944 L 960 944 L 960 80 Z" fill="#050412" opacity="0.08" transform="translate(-18, 0)"/>
+    <path d="M 594 80 C 614 265 656 390 656 512 C 656 634 614 759 594 944 L 960 944 L 960 80 Z" fill="#050412" opacity="0.12" transform="translate(-10, 0)"/>
+    <path d="M 594 80 C 614 265 656 390 656 512 C 656 634 614 759 594 944 L 960 944 L 960 80 Z" fill="#050412" opacity="0.18" transform="translate(-4, 0)"/>
+
+    <!-- Sculpted Curved Warm Burnished-Amber Right-Edge Pocket Flap -->
+    <path d="M 594 80 C 614 265 656 390 656 512 C 656 634 614 759 594 944 L 950 944 L 950 80 Z" fill="url(#pocket-amber)"/>
+    <path d="M 594 80 C 614 265 656 390 656 512 C 656 634 614 759 594 944 L 950 944 L 950 80 Z" fill="url(#pocket-contour)"/>
+
+    <!-- Crisp bevelled specular highlight along the curved pocket lip -->
+    <path d="M 597 92 C 617 268 659 390 659 512 C 659 634 617 756 597 932" fill="none" stroke="url(#lip-specular)" stroke-width="5" stroke-linecap="round"/>
+
+    <!-- Modern solid blind-embossed contour groove -->
+    <path d="M 622 94 C 642 268 684 390 684 512 C 684 634 642 756 622 930" fill="none" stroke="#6E3806" stroke-opacity="0.24" stroke-width="3" stroke-linecap="round"/>
+    <path d="M 625 94 C 645 268 687 390 687 512 C 687 634 645 756 625 930" fill="none" stroke="#FFEBBE" stroke-opacity="0.34" stroke-width="2" stroke-linecap="round"/>
+  </g>
+
+  <!-- Crisp outer squircle inner rim bevel -->
+  <path d="M 383.3 102.0 L 640.7 102.0 C 721.7 102.0 762.2 102.0 798.7 114.1 C 852.6 131.8 892.2 171.4 909.9 225.3 C 922.0 261.8 922.0 302.3 922.0 383.3 L 922.0 640.7 C 922.0 721.7 922.0 762.2 909.9 798.7 C 892.2 852.6 852.6 892.2 798.7 909.9 C 762.2 922.0 721.7 922.0 640.7 922.0 L 383.3 922.0 C 302.3 922.0 261.8 922.0 225.3 909.9 C 171.4 892.2 131.8 852.6 114.1 798.7 C 102.0 762.2 102.0 721.7 102.0 640.7 L 102.0 383.3 C 102.0 302.3 102.0 261.8 114.1 225.3 C 131.8 171.4 171.4 131.8 225.3 114.1 C 261.8 102.0 302.3 102.0 383.3 102.0 Z" fill="none" stroke="url(#outer-rim)" stroke-width="3.5"/>
+</svg>

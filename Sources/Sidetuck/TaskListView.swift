@@ -1,0 +1,289 @@
+import SidetuckCore
+import SwiftUI
+
+struct TaskListView: View {
+    let model: DrawerModel
+
+    private static let rowSpacing: CGFloat = 3
+    private static let completedPreview = 2
+
+    @ViewState private var hasMoreAbove = false
+    @ViewState private var hasMoreBelow = false
+    @ViewState private var drag: Drag?
+    /// Resets itself even when the system cancels the drag, where `onEnded` never runs.
+    @GestureState private var isDragActive = false
+    @ViewState private var heights: [UUID: CGFloat] = [:]
+
+    private struct Drag {
+        let id: UUID
+        var offset: CGFloat = 0
+        /// Distance already covered by swapping slots.
+        var consumed: CGFloat = 0
+    }
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                content
+                    .padding(.horizontal, 10).padding(.top, 8).padding(.bottom, 24)
+                    .id("top")
+            }
+            .scrollIndicators(.never)
+            .onScrollGeometryChange(for: [Bool].self) { g in
+                let y = g.contentOffset.y + g.contentInsets.top
+                return [y > 4, y + g.containerSize.height < g.contentSize.height - 4]
+            } action: { _, more in
+                withAnimation(.easeOut(duration: 0.18)) { (hasMoreAbove, hasMoreBelow) = (more[0], more[1]) }
+            }
+            .mask { edgeFade }
+            .onChange(of: model.scrollToTop) { withAnimation(DrawerModel.spring) { proxy.scrollTo("top", anchor: .top) } }
+            .onChange(of: isDragActive) { _, active in if !active { withAnimation(DrawerModel.spring) { drag = nil } } }
+            .onChange(of: model.filter) { proxy.scrollTo("top", anchor: .top) }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var edgeFade: some View {
+        VStack(spacing: 0) {
+            LinearGradient(colors: [.black.opacity(hasMoreAbove ? 0 : 1), .black], startPoint: .top, endPoint: .bottom).frame(height: 26)
+            Color.black
+            LinearGradient(colors: [.black, .black.opacity(hasMoreBelow ? 0 : 1)], startPoint: .top, endPoint: .bottom).frame(height: 34)
+        }
+    }
+
+    // A plain VStack: every height is known, so scrolling never jumps the way a lazy stack's estimates can.
+    private var content: some View {
+        let active = model.activeTasks
+        let done = model.completedTasks
+        return VStack(alignment: .leading, spacing: Self.rowSpacing) {
+            if let focus = model.focusTask {
+                TaskRow(model: model, task: focus).id(focus.id).transition(.opacity)
+                    .padding(.bottom, 4)
+            }
+            if active.isEmpty, model.focusTask == nil {
+                empty
+            } else if !active.isEmpty {
+                sectionLabel("Today", count: active.count)
+                ForEach(active) { task in
+                    row(task, among: active)
+                }
+            }
+            if !done.isEmpty {
+                completedHeader(count: done.count)
+                ForEach(model.showAllCompleted ? done : Array(done.prefix(Self.completedPreview))) { task in
+                    TaskRow(model: model, task: task).transition(.opacity)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func row(_ task: TaskItem, among active: [TaskItem]) -> some View {
+        let dragging = drag?.id == task.id
+        return TaskRow(model: model, task: task, isDragging: dragging)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { heights[task.id] = $0 }
+            .offset(y: dragging ? drag?.offset ?? 0 : 0)
+            .zIndex(dragging ? 1 : 0)
+            .gesture(
+                DragGesture(minimumDistance: 6, coordinateSpace: .global)
+                    .updating($isDragActive) { _, active, _ in active = true }
+                    .onChanged { dragChanged(task.id, by: $0.translation.height) },
+                isEnabled: model.editingID == nil && !task.isDone)
+            .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity), removal: .opacity))
+    }
+
+    /// The row follows the pointer; once it passes the middle of a neighbor, they trade places.
+    private func dragChanged(_ id: UUID, by distance: CGFloat) {
+        var current = drag?.id == id ? drag! : Drag(id: id)
+        current.offset = distance - current.consumed
+        while true {
+            let order = model.activeTasks.map(\.id)
+            guard let index = order.firstIndex(of: id) else { return }
+            let down = current.offset > 0
+            let next = down ? index + 1 : index - 1
+            guard order.indices.contains(next) else { break }
+            let step = (heights[order[next]] ?? 48) + Self.rowSpacing
+            guard abs(current.offset) > step / 2 else { break }
+            withAnimation(.spring(response: 0.28, dampingFraction: 0.85)) { model.store.move(id, toSlotOf: order[next]) }
+            current.consumed += down ? step : -step
+            current.offset = distance - current.consumed
+        }
+        drag = current
+    }
+
+    private var empty: some View {
+        VStack(spacing: 10) {
+            Image(systemName: "checkmark.circle").font(.system(size: 30, weight: .light)).foregroundStyle(Color.emerald.opacity(0.8))
+            Text("All clear").font(.system(size: 13.5, weight: .semibold))
+            Text("Type above to add a task,\nor paste a whole list.")
+                .font(.system(size: 12)).multilineTextAlignment(.center).opacity(0.55)
+        }
+        .frame(maxWidth: .infinity).padding(.vertical, 56)
+    }
+
+    private func sectionLabel(_ title: String, count: Int) -> some View {
+        HStack {
+            Text(title)
+            Spacer()
+            Text("\(count)").monospacedDigit()
+        }
+        .font(.system(size: 11, weight: .semibold))
+        .foregroundStyle(.primary.opacity(0.5))
+        .padding(.horizontal, 10).padding(.top, 6).padding(.bottom, 3)
+    }
+
+    private func completedHeader(count: Int) -> some View {
+        HStack(spacing: 6) {
+            Button {
+                withAnimation(DrawerModel.spring) { model.showAllCompleted.toggle() }
+            } label: {
+                HStack(spacing: 5) {
+                    Text("Completed (\(count))").monospacedDigit()
+                    if count > Self.completedPreview {
+                        Image(systemName: "chevron.right").font(.system(size: 8.5, weight: .bold))
+                            .rotationEffect(.degrees(model.showAllCompleted ? 90 : 0))
+                    }
+                }
+                .contentShape(.rect)
+            }
+            .allowsHitTesting(count > Self.completedPreview)
+            .accessibilityHint(model.showAllCompleted ? "Show fewer" : "Show all")
+            Spacer()
+            Button("Clear Done") { model.clearCompleted() }
+        }
+        .buttonStyle(.plain)
+        .font(.system(size: 11, weight: .semibold))
+        .foregroundStyle(.primary.opacity(0.5))
+        .padding(.horizontal, 10).padding(.top, 20).padding(.bottom, 3)
+    }
+}
+
+private struct TaskRow: View {
+    let model: DrawerModel
+    let task: TaskItem
+    var isDragging = false
+
+    @ViewState private var hovering = false
+    @ViewState private var draft = ""
+    @FocusState private var editorFocused: Bool
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.sidetuckAccent) private var accent
+
+    private var isEditing: Bool { model.editingID == task.id }
+    private var hasMeta: Bool { task.tag != nil || task.isPinned }
+    private var showsActions: Bool { hovering && !isEditing && !isDragging }
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            checkbox
+            VStack(alignment: .leading, spacing: 4) {
+                // Swapped instantly: an editor still fading out would be reused by a quick re-edit, then close it.
+                if isEditing { editor.transition(.identity) } else { title.transition(.identity) }
+                if hasMeta { meta }
+            }
+        }
+        .overlay(alignment: .topTrailing) {
+            // An untagged row has no second line to hold the actions, so they float over the end of the text.
+            if !hasMeta, showsActions {
+                actions.padding(2).background(.regularMaterial, in: .rect(cornerRadius: 8)).offset(x: 4, y: -4)
+            }
+        }
+        .padding(.horizontal, 10).padding(.top, 9).padding(.bottom, hasMeta ? 6 : 10)
+        .background(background, in: .rect(cornerRadius: 10))
+        .background {
+            // Opaque only while lifted, so the rows underneath don't show through.
+            if isDragging {
+                RoundedRectangle(cornerRadius: 10).fill(scheme == .dark ? Color(hex: 0x2A2E3A) : .white)
+                    .shadow(color: .black.opacity(0.22), radius: 9, y: 4)
+            }
+        }
+        .contentShape(.rect)
+        .onHover { hovering = $0 }
+        .onTapGesture(count: 2) { if !task.isDone { beginEdit() } }
+        .contextMenu {
+            if !task.isDone {
+                Button(task.isPinned ? "Remove Focus" : "Focus Next") { model.togglePin(task) }
+                Button("Edit") { beginEdit() }
+            }
+            Button("Delete") { model.delete(task) }
+        }
+    }
+
+    private var background: Color {
+        if task.isPinned { return accent.color.opacity(scheme == .dark ? 0.18 : 0.11) }
+        return .primary.opacity(hovering || isEditing ? 0.055 : 0)
+    }
+
+    private var checkbox: some View {
+        Button { model.toggleDone(task) } label: {
+            ZStack {
+                Circle().strokeBorder(hovering ? accent.color : .primary.opacity(0.32), lineWidth: 1.5)
+                Circle().fill(Color.emerald).scaleEffect(task.isDone ? 1 : 0.3).opacity(task.isDone ? 1 : 0)
+                Image(systemName: "checkmark").font(.system(size: 8.5, weight: .heavy)).foregroundStyle(.white)
+                    .scaleEffect(task.isDone ? 1 : 0.2).opacity(task.isDone ? 1 : 0)
+            }
+            .frame(width: 18, height: 18)
+            .padding(6).contentShape(.rect).padding(-6) // bigger target, same layout
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(task.isDone ? "Mark not done: \(task.text)" : "Mark done: \(task.text)")
+    }
+
+    private var title: some View {
+        Text(task.text)
+            .font(.system(size: 13.5))
+            .lineSpacing(2)
+            .strikethrough(task.isDone)
+            .opacity(task.isDone ? 0.45 : 1)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 0.5)
+    }
+
+    private var editor: some View {
+        TextField("Task", text: Binding(get: { draft }, set: { draft = $0 }), axis: .vertical)
+            .textFieldStyle(.plain)
+            .font(.system(size: 13.5))
+            .lineSpacing(2)
+            .focused($editorFocused)
+            .onSubmit { commit() }
+            .onChange(of: editorFocused) { _, focused in if !focused { commit() } }
+            .onAppear {
+                draft = task.text
+                editorFocused = true
+            }
+    }
+
+    private var meta: some View {
+        HStack(spacing: 5) {
+            if let tag = task.tag {
+                Circle().fill(Color.tag(tag)).frame(width: 6, height: 6)
+                Text(tag).lineLimit(1).opacity(0.62)
+            }
+            if task.isPinned {
+                Text("FOCUS NEXT").font(.system(size: 9.5, weight: .bold)).tracking(0.3)
+                    .foregroundStyle(accent.badge(for: scheme))
+                    .padding(.leading, task.tag == nil ? 0 : 4).fixedSize()
+            }
+            Spacer(minLength: 4)
+            // Always laid out, so hovering never shifts the row.
+            actions.opacity(showsActions ? 1 : 0).allowsHitTesting(showsActions)
+        }
+        .font(.system(size: 11))
+        .frame(height: 20)
+    }
+
+    private var actions: some View {
+        HStack(spacing: 1) {
+            if !task.isDone {
+                IconButton(symbol: task.isPinned ? "pin.slash" : "pin", help: task.isPinned ? "Remove focus" : "Focus next",
+                           size: 22, glyph: 11) { model.togglePin(task) }
+                IconButton(symbol: "pencil", help: "Edit", size: 22, glyph: 11) { beginEdit() }
+            }
+            IconButton(symbol: "trash", help: "Delete", size: 22, glyph: 11) { model.delete(task) }
+        }
+    }
+
+    private func beginEdit() { model.editingID = task.id }
+    private func commit() { model.commitEdit(task, text: draft) }
+}

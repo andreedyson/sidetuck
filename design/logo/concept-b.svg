@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- Main macOS continuous squircle clip (824x824 at 100,100, r=186) -->
+    <clipPath id="squircle-clip">
+      <path d="M 384.3 100.0 L 639.7 100.0 C 721.5 100.0 762.5 100.0 799.4 112.2 C 853.8 130.1 893.9 170.2 911.8 224.6 C 924.0 261.5 924.0 302.5 924.0 384.3 L 924.0 639.7 C 924.0 721.5 924.0 762.5 911.8 799.4 C 893.9 853.8 853.8 893.9 799.4 911.8 C 762.5 924.0 721.5 924.0 639.7 924.0 L 384.3 924.0 C 302.5 924.0 261.5 924.0 224.6 911.8 C 170.2 893.9 130.1 853.8 112.2 799.4 C 100.0 762.5 100.0 721.5 100.0 639.7 L 100.0 384.3 C 100.0 302.5 100.0 261.5 112.2 224.6 C 130.1 170.2 170.2 130.1 224.6 112.2 C 261.5 100.0 302.5 100.0 384.3 100.0 Z"/>
+    </clipPath>
+
+    <!-- Recessed bay opening to the right edge (82px monolithic ceramic walls top/bottom, opening at x=396) -->
+    <clipPath id="bay-clip">
+      <path d="M 940 182 L 516 182 C 449.7 182 396 235.7 396 302 L 396 722 C 396 788.3 449.7 842 516 842 L 940 842 Z"/>
+    </clipPath>
+
+    <!-- Translucent emerald glass drawer slab clip -->
+    <clipPath id="drawer-clip">
+      <path d="M 940 218 L 552 218 C 496.8 218 452 262.8 452 318 L 452 706 C 452 761.2 496.8 806 552 806 L 940 806 Z"/>
+    </clipPath>
+
+    <!-- Monolithic Warm Porcelain-Alabaster Ceramic Shell (100% seamless) -->
+    <linearGradient id="ceramic-bg" x1="460" y1="100" x2="564" y2="924" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FCF9F3"/>
+      <stop offset="46%" stop-color="#EFE9DD"/>
+      <stop offset="100%" stop-color="#D9D0C0"/>
+    </linearGradient>
+
+    <!-- Overhead warm ceramic studio dome -->
+    <radialGradient id="ceramic-dome" cx="300" cy="180" r="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.72"/>
+      <stop offset="52%" stop-color="#FFFFFF" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Deep pine-obsidian recessed well -->
+    <linearGradient id="well-bg" x1="396" y1="182" x2="924" y2="842" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#061712"/>
+      <stop offset="42%" stop-color="#0B251E"/>
+      <stop offset="100%" stop-color="#11362B"/>
+    </linearGradient>
+
+    <!-- Inner cavity top-wall shadow -->
+    <linearGradient id="well-top-shadow" x1="660" y1="182" x2="660" y2="290" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.68"/>
+      <stop offset="48%" stop-color="#000000" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Inner cavity left-wall shadow -->
+    <linearGradient id="well-left-shadow" x1="396" y1="512" x2="500" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.58"/>
+      <stop offset="50%" stop-color="#000000" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Translucent Emerald Frosted-Glass Drawer Body -->
+    <linearGradient id="emerald-glass" x1="510" y1="218" x2="870" y2="806" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#42ECAF"/>
+      <stop offset="22%" stop-color="#1FD192"/>
+      <stop offset="64%" stop-color="#0DA572"/>
+      <stop offset="100%" stop-color="#067350"/>
+    </linearGradient>
+
+    <!-- Subsurface frosted-acrylic luminescence (soft top-left glow) -->
+    <radialGradient id="emerald-subsurface" cx="560" cy="270" r="440" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C6FDE7" stop-opacity="0.52"/>
+      <stop offset="38%" stop-color="#6EE7B7" stop-opacity="0.20"/>
+      <stop offset="76%" stop-color="#10B981" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#064E3B" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Smooth diagonal optical refraction band -->
+    <linearGradient id="glass-refraction" x1="450" y1="210" x2="880" y2="790" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="22%" stop-color="#FFFFFF" stop-opacity="0.20"/>
+      <stop offset="38%" stop-color="#D1FAE5" stop-opacity="0.14"/>
+      <stop offset="56%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#033B28" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Right-edge tuck depth gradient -->
+    <linearGradient id="right-tuck-depth" x1="780" y1="512" x2="924" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#033B28" stop-opacity="0"/>
+      <stop offset="55%" stop-color="#033323" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#022419" stop-opacity="0.48"/>
+    </linearGradient>
+
+    <!-- Thick glass bevel inner-edge glow -->
+    <linearGradient id="drawer-rim" x1="680" y1="218" x2="680" y2="806" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E6FFF4" stop-opacity="0.92"/>
+      <stop offset="18%" stop-color="#86F4CA" stop-opacity="0.45"/>
+      <stop offset="84%" stop-color="#04523A" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#022E20" stop-opacity="0.58"/>
+    </linearGradient>
+
+    <!-- Subtle thick-glass refractive light catch along left edge -->
+    <linearGradient id="glass-thickness" x1="452" y1="512" x2="496" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D1FAE5" stop-opacity="0.34"/>
+      <stop offset="38%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Ceramic outer rim specular & lower shadow -->
+    <linearGradient id="outer-rim" x1="512" y1="100" x2="512" y2="924" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="22%" stop-color="#FFFFFF" stop-opacity="0.32"/>
+      <stop offset="84%" stop-color="#8A7B68" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#6B5E4E" stop-opacity="0.40"/>
+    </linearGradient>
+
+    <!-- Milled ceramic cavity lip bevel -->
+    <linearGradient id="bay-lip" x1="640" y1="182" x2="640" y2="842" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9A8E7E" stop-opacity="0.58"/>
+      <stop offset="24%" stop-color="#BFB3A2" stop-opacity="0.22"/>
+      <stop offset="78%" stop-color="#FFFFFF" stop-opacity="0.68"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.94"/>
+    </linearGradient>
+
+    <!-- Frosted translucent white pull handle -->
+    <linearGradient id="handle-grad" x1="540" y1="406" x2="540" y2="618" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98"/>
+      <stop offset="65%" stop-color="#ECFFF6" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#CEF9E7" stop-opacity="0.84"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Ultra-smooth 10-layer drop shadow under squircle (zero banding) -->
+  <g>
+    <path d="M 384.3 100.0 L 639.7 100.0 C 721.5 100.0 762.5 100.0 799.4 112.2 C 853.8 130.1 893.9 170.2 911.8 224.6 C 924.0 261.5 924.0 302.5 924.0 384.3 L 924.0 639.7 C 924.0 721.5 924.0 762.5 911.8 799.4 C 893.9 853.8 853.8 893.9 799.4 911.8 C 762.5 924.0 721.5 924.0 639.7 924.0 L 384.3 924.0 C 302.5 924.0 261.5 924.0 224.6 911.8 C 170.2 893.9 130.1 853.8 112.2 799.4 C 100.0 762.5 100.0 721.5 100.0 639.7 L 100.0 384.3 C 100.0 302.5 100.0 261.5 112.2 224.6 C 130.1 170.2 170.2 130.1 224.6 112.2 C 261.5 100.0 302.5 100.0 384.3 100.0 Z" fill="#000000" opacity="0.010" transform="translate(512, 545) scale(1.036) translate(-512, -512)"/>
+    <path d="M 384.3 100.0 L 639.7 100.0 C 721.5 100.0 762.5 100.0 799.4 112.2 C 853.8 130.1 893.9 170.2 911.8 224.6 C 924.0 261.5 924.0 302.5 924.0 384.3 L 924.0 639.7 C 924.0 721.5 924.0 762.5 911.8 799.4 C 893.9 853.8 853.8 893.9 799.4 911.8 C 762.5 924.0 721.5 924.0 639.7 924.0 L 384.3 924.0 C 302.5 924.0 261.5 924.0 224.6 911.8 C 170.2 893.9 130.1 853.8 112.2 799.4 C 100.0 762.5 100.0 721.5 100.0 639.7 L 100.0 384.3 C 100.0 302.5 100.0 261.5 112.2 224.6 C 130.1 170.2 170.2 130.1 224.6 112.2 C 261.5 100.0 302.5 100.0 384.3 100.0 Z" fill="#000000" opacity="0.013" transform="translate(512, 542) scale(1.032) translate(-512, -512)"/>
+    <path d="M 384.3 100.0 L 639.7 100.0 C 721.5 100.0 762.5 100.0 799.4 112.2 C 853.8 130.1 893.9 170.2 911.8 224.6 C 924.0 261.5 924.0 302.5 924.0 384.3 L 924.0 639.7 C 924.0 721.5 924.0 762.5 911.8 799.4 C 893.9 853.8 853.8 893.9 799.4 911.8 C 762.5 924.0 721.5 924.0 639.7 924.0 L 384.3 924.0 C 302.5 924.0 261.5 924.0 224.6 911.8 C 170.2 893.9 130.1 853.8 112.2 799.4 C 100.0 762.5 100.0 721.5 100.0 639.7 L 100.0 384.3 C 100.0 302.5 100.0 261.5 112.2 224.6 C 130.1 170.2 170.2 130.1 224.6 112.2 C 261.5 100.0 302.5 100.0 384.3 100.0 Z" fill="#000000" opacity="0.016" transform="translate(512, 539) scale(1.028) translate(-512, -512)"/>
+    <path d="M 384.3 100.0 L 639.7 100.0 C 721.5 100.0 762.5 100.0 799.4 112.2 C 853.8 130.1 893.9 170.2 911.8 224.6 C 924.0 261.5 924.0 302.5 924.0 384.3 L 924.0 639.7 C 924.0 721.5 924.0 762.5 911.8 799.4 C 893.9 853.8 853.8 893.9 799.4 911.8 C 762.5 924.0 721.5 924.0 639.7 924.0 L 384.3 924.0 C 302.5 924.0 261.5 924.0 224.6 911.8 C 170.2 893.9 130.1 853.8 112.2 799.4 C 100.0 762.5 100.0 721.5 100.0 639.7 L 100.0 384.3 C 100.0 302.5 100.0 261.5 112.2 224.6 C 130.1 170.2 170.2 130.1 224.6 112.2 C 261.5 100.0 302.5 100.0 384.3 100.0 Z" fill="#000000" opacity="0.018" transform="translate(512, 536) scale(1.024) translate(-512, -512)"/>
+    <path d="M 384.3 100.0 L 639.7 100.0 C 721.5 100.0 762.5 100.0 799.4 112.2 C 853.8 130.1 893.9 170.2 911.8 224.6 C 924.0 261.5 924.0 302.5 924.0 384.3 L 924.0 639.7 C 924.0 721.5 924.0 762.5 911.8 799.4 C 893.9 853.8 853.8 893.9 799.4 911.8 C 762.5 924.0 721.5 924.0 639.7 924.0 L 384.3 924.0 C 302.5 924.0 261.5 924.0 224.6 911.8 C 170.2 893.9 130.1 853.8 112.2 799.4 C 100.0 762.5 100.0 721.5 100.0 639.7 L 100.0 384.3 C 100.0 302.5 100.0 261.5 112.2 224.6 C 130.1 170.2 170.2 130.1 224.6 112.2 C 261.5 100.0 302.5 100.0 384.3 100.0 Z" fill="#000000" opacity="0.020" transform="translate(512, 533) scale(1.020) translate(-512, -512)"/>
+    <path d="M 384.3 100.0 L 639.7 100.0 C 721.5 100.0 762.5 100.0 799.4 112.2 C 853.8 130.1 893.9 170.2 911.8 224.6 C 924.0 261.5 924.0 302.5 924.0 384.3 L 924.0 639.7 C 924.0 721.5 924.0 762.5 911.8 799.4 C 893.9 853.8 853.8 893.9 799.4 911.8 C 762.5 924.0 721.5 924.0 639.7 924.0 L 384.3 924.0 C 302.5 924.0 261.5 924.0 224.6 911.8 C 170.2 893.9 130.1 853.8 112.2 799.4 C 100.0 762.5 100.0 721.5 100.0 639.7 L 100.0 384.3 C 100.0 302.5 100.0 261.5 112.2 224.6 C 130.1 170.2 170.2 130.1 224.6 112.2 C 261.5 100.0 302.5 100.0 384.3 100.0 Z" fill="#000000" opacity="0.022" transform="translate(512, 530) scale(1.016) translate(-512, -512)"/>
+    <path d="M 384.3 100.0 L 639.7 100.0 C 721.5 100.0 762.5 100.0 799.4 112.2 C 853.8 130.1 893.9 170.2 911.8 224.6 C 924.0 261.5 924.0 302.5 924.0 384.3 L 924.0 639.7 C 924.0 721.5 924.0 762.5 911.8 799.4 C 893.9 853.8 853.8 893.9 799.4 911.8 C 762.5 924.0 721.5 924.0 639.7 924.0 L 384.3 924.0 C 302.5 924.0 261.5 924.0 224.6 911.8 C 170.2 893.9 130.1 853.8 112.2 799.4 C 100.0 762.5 100.0 721.5 100.0 639.7 L 100.0 384.3 C 100.0 302.5 100.0 261.5 112.2 224.6 C 130.1 170.2 170.2 130.1 224.6 112.2 C 261.5 100.0 302.5 100.0 384.3 100.0 Z" fill="#000000" opacity="0.024" transform="translate(512, 527) scale(1.012) translate(-512, -512)"/>
+    <path d="M 384.3 100.0 L 639.7 100.0 C 721.5 100.0 762.5 100.0 799.4 112.2 C 853.8 130.1 893.9 170.2 911.8 224.6 C 924.0 261.5 924.0 302.5 924.0 384.3 L 924.0 639.7 C 924.0 721.5 924.0 762.5 911.8 799.4 C 893.9 853.8 853.8 893.9 799.4 911.8 C 762.5 924.0 721.5 924.0 639.7 924.0 L 384.3 924.0 C 302.5 924.0 261.5 924.0 224.6 911.8 C 170.2 893.9 130.1 853.8 112.2 799.4 C 100.0 762.5 100.0 721.5 100.0 639.7 L 100.0 384.3 C 100.0 302.5 100.0 261.5 112.2 224.6 C 130.1 170.2 170.2 130.1 224.6 112.2 C 261.5 100.0 302.5 100.0 384.3 100.0 Z" fill="#000000" opacity="0.026" transform="translate(512, 524) scale(1.008) translate(-512, -512)"/>
+    <path d="M 384.3 100.0 L 639.7 100.0 C 721.5 100.0 762.5 100.0 799.4 112.2 C 853.8 130.1 893.9 170.2 911.8 224.6 C 924.0 261.5 924.0 302.5 924.0 384.3 L 924.0 639.7 C 924.0 721.5 924.0 762.5 911.8 799.4 C 893.9 853.8 853.8 893.9 799.4 911.8 C 762.5 924.0 721.5 924.0 639.7 924.0 L 384.3 924.0 C 302.5 924.0 261.5 924.0 224.6 911.8 C 170.2 893.9 130.1 853.8 112.2 799.4 C 100.0 762.5 100.0 721.5 100.0 639.7 L 100.0 384.3 C 100.0 302.5 100.0 261.5 112.2 224.6 C 130.1 170.2 170.2 130.1 224.6 112.2 C 261.5 100.0 302.5 100.0 384.3 100.0 Z" fill="#000000" opacity="0.028" transform="translate(512, 521) scale(1.004) translate(-512, -512)"/>
+    <path d="M 384.3 100.0 L 639.7 100.0 C 721.5 100.0 762.5 100.0 799.4 112.2 C 853.8 130.1 893.9 170.2 911.8 224.6 C 924.0 261.5 924.0 302.5 924.0 384.3 L 924.0 639.7 C 924.0 721.5 924.0 762.5 911.8 799.4 C 893.9 853.8 853.8 893.9 799.4 911.8 C 762.5 924.0 721.5 924.0 639.7 924.0 L 384.3 924.0 C 302.5 924.0 261.5 924.0 224.6 911.8 C 170.2 893.9 130.1 853.8 112.2 799.4 C 100.0 762.5 100.0 721.5 100.0 639.7 L 100.0 384.3 C 100.0 302.5 100.0 261.5 112.2 224.6 C 130.1 170.2 170.2 130.1 224.6 112.2 C 261.5 100.0 302.5 100.0 384.3 100.0 Z" fill="#000000" opacity="0.032" transform="translate(0, 4)"/>
+  </g>
+
+  <!-- Clipped Main Icon Body -->
+  <g clip-path="url(#squircle-clip)">
+    <!-- Monolithic Seamless Warm Alabaster Porcelain Shell -->
+    <rect x="100" y="100" width="824" height="824" fill="url(#ceramic-bg)"/>
+    <rect x="100" y="100" width="824" height="824" fill="url(#ceramic-dome)"/>
+
+    <!-- Recessed Deep Pine-Slate Bay on Right Edge -->
+    <g clip-path="url(#bay-clip)">
+      <rect x="396" y="182" width="544" height="660" fill="url(#well-bg)"/>
+      <!-- Inner bay wall ambient shadows -->
+      <rect x="396" y="182" width="544" height="108" fill="url(#well-top-shadow)"/>
+      <rect x="396" y="182" width="104" height="660" fill="url(#well-left-shadow)"/>
+
+      <!-- Smooth floating cast shadow under emerald glass drawer inside the bay -->
+      <path d="M 940 218 L 552 218 C 496.8 218 452 262.8 452 318 L 452 706 C 452 761.2 496.8 806 552 806 L 940 806 Z" fill="#000000" opacity="0.05" transform="translate(-28, 30) scale(1.02, 1.04) translate(-8, -20)"/>
+      <path d="M 940 218 L 552 218 C 496.8 218 452 262.8 452 318 L 452 706 C 452 761.2 496.8 806 552 806 L 940 806 Z" fill="#000000" opacity="0.06" transform="translate(-22, 23) scale(1.015, 1.03) translate(-6, -15)"/>
+      <path d="M 940 218 L 552 218 C 496.8 218 452 262.8 452 318 L 452 706 C 452 761.2 496.8 806 552 806 L 940 806 Z" fill="#000000" opacity="0.07" transform="translate(-16, 17) scale(1.01, 1.02) translate(-4, -10)"/>
+      <path d="M 940 218 L 552 218 C 496.8 218 452 262.8 452 318 L 452 706 C 452 761.2 496.8 806 552 806 L 940 806 Z" fill="#000000" opacity="0.08" transform="translate(-11, 12)"/>
+      <path d="M 940 218 L 552 218 C 496.8 218 452 262.8 452 318 L 452 706 C 452 761.2 496.8 806 552 806 L 940 806 Z" fill="#000000" opacity="0.10" transform="translate(-6, 7)"/>
+      <path d="M 940 218 L 552 218 C 496.8 218 452 262.8 452 318 L 452 706 C 452 761.2 496.8 806 552 806 L 940 806 Z" fill="#000000" opacity="0.12" transform="translate(-3, 4)"/>
+
+      <!-- Sculpted Translucent Emerald Frosted-Glass Drawer -->
+      <g clip-path="url(#drawer-clip)">
+        <rect x="452" y="218" width="488" height="588" fill="url(#emerald-glass)"/>
+        <rect x="452" y="218" width="488" height="588" fill="url(#emerald-subsurface)"/>
+        <rect x="452" y="218" width="488" height="588" fill="url(#glass-refraction)"/>
+        <rect x="452" y="218" width="44" height="588" fill="url(#glass-thickness)"/>
+        <rect x="780" y="218" width="160" height="588" fill="url(#right-tuck-depth)"/>
+      </g>
+
+      <!-- Crisp optical glass inner bevel rim -->
+      <path d="M 940 220.5 L 552 220.5 C 498.2 220.5 454.5 264.2 454.5 318 L 454.5 706 C 454.5 759.8 498.2 803.5 552 803.5 L 940 803.5" fill="none" stroke="url(#drawer-rim)" stroke-width="5"/>
+
+      <!-- Frosted Translucent White Tactile Pull Handle -->
+      <rect x="520" y="408" width="42" height="208" rx="21" fill="#033B28" opacity="0.09" transform="translate(0, 14)"/>
+      <rect x="520" y="408" width="42" height="208" rx="21" fill="#033B28" opacity="0.14" transform="translate(0, 9)"/>
+      <rect x="520" y="408" width="42" height="208" rx="21" fill="#033B28" opacity="0.20" transform="translate(0, 4)"/>
+      <rect x="520" y="408" width="42" height="208" rx="21" fill="url(#handle-grad)"/>
+    </g>
+
+    <!-- Milled Ceramic Bay Lip Bevel -->
+    <path d="M 936 180 L 516 180 C 448.6 180 394 234.6 394 302 L 394 722 C 394 789.4 448.6 844 516 844 L 936 844" fill="none" stroke="url(#bay-lip)" stroke-width="4.5"/>
+  </g>
+
+  <!-- Crisp inner specular bevel on ceramic squircle -->
+  <path d="M 383.3 102.0 L 640.7 102.0 C 721.7 102.0 762.2 102.0 798.7 114.1 C 852.6 131.8 892.2 171.4 909.9 225.3 C 922.0 261.8 922.0 302.3 922.0 383.3 L 922.0 640.7 C 922.0 721.7 922.0 762.2 909.9 798.7 C 892.2 852.6 852.6 892.2 798.7 909.9 C 762.2 922.0 721.7 922.0 640.7 922.0 L 383.3 922.0 C 302.3 922.0 261.8 922.0 225.3 909.9 C 171.4 892.2 131.8 852.6 114.1 798.7 C 102.0 762.2 102.0 721.7 102.0 640.7 L 102.0 383.3 C 102.0 302.3 102.0 261.8 114.1 225.3 C 131.8 171.4 171.4 131.8 225.3 114.1 C 261.8 102.0 302.3 102.0 383.3 102.0 Z" fill="none" stroke="url(#outer-rim)" stroke-width="4"/>
+
+  <!-- Ultra-fine outer hairline so light ceramic stays crisp on light wallpapers -->
+  <path d="M 384.3 100.0 L 639.7 100.0 C 721.5 100.0 762.5 100.0 799.4 112.2 C 853.8 130.1 893.9 170.2 911.8 224.6 C 924.0 261.5 924.0 302.5 924.0 384.3 L 924.0 639.7 C 924.0 721.5 924.0 762.5 911.8 799.4 C 893.9 853.8 853.8 893.9 799.4 911.8 C 762.5 924.0 721.5 924.0 639.7 924.0 L 384.3 924.0 C 302.5 924.0 261.5 924.0 224.6 911.8 C 170.2 893.9 130.1 853.8 112.2 799.4 C 100.0 762.5 100.0 721.5 100.0 639.7 L 100.0 384.3 C 100.0 302.5 100.0 261.5 112.2 224.6 C 130.1 170.2 170.2 130.1 224.6 112.2 C 261.5 100.0 302.5 100.0 384.3 100.0 Z" fill="none" stroke="#000000" stroke-opacity="0.11" stroke-width="2"/>
+</svg>

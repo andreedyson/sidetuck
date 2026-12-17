@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- Main macOS continuous squircle clip (824x824 at 100,100, r=186) -->
+    <clipPath id="squircle-clip">
+      <path d="M 384.3 100.0 L 639.7 100.0 C 721.5 100.0 762.5 100.0 799.4 112.2 C 853.8 130.1 893.9 170.2 911.8 224.6 C 924.0 261.5 924.0 302.5 924.0 384.3 L 924.0 639.7 C 924.0 721.5 924.0 762.5 911.8 799.4 C 893.9 853.8 853.8 893.9 799.4 911.8 C 762.5 924.0 721.5 924.0 639.7 924.0 L 384.3 924.0 C 302.5 924.0 261.5 924.0 224.6 911.8 C 170.2 893.9 130.1 853.8 112.2 799.4 C 100.0 762.5 100.0 721.5 100.0 639.7 L 100.0 384.3 C 100.0 302.5 100.0 261.5 112.2 224.6 C 130.1 170.2 170.2 130.1 224.6 112.2 C 261.5 100.0 302.5 100.0 384.3 100.0 Z"/>
+    </clipPath>
+
+    <!-- Clip for protruding vermilion pull-tab body -->
+    <clipPath id="tab-clip">
+      <path d="M 612 288 L 912 288 C 951.8 288 984 320.2 984 360 L 984 664 C 984 703.8 951.8 736 912 736 L 612 736 Z"/>
+    </clipPath>
+
+    <!-- Continuous anodized warm-obsidian body gradient -->
+    <linearGradient id="obsidian-bg" x1="460" y1="100" x2="560" y2="924" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#363541"/>
+      <stop offset="38%" stop-color="#25242E"/>
+      <stop offset="80%" stop-color="#1A1920"/>
+      <stop offset="100%" stop-color="#131218"/>
+    </linearGradient>
+
+    <!-- Soft studio overhead dome illumination -->
+    <radialGradient id="top-sheen" cx="410" cy="165" r="620" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.12"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Subtle horizontal falloff on right flank (smooth, zero hard edge) -->
+    <linearGradient id="flank-depth" x1="570" y1="512" x2="924" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.24"/>
+    </linearGradient>
+
+    <!-- Squircle inner rim light -->
+    <linearGradient id="rim-light" x1="512" y1="100" x2="512" y2="924" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.28"/>
+      <stop offset="16%" stop-color="#FFFFFF" stop-opacity="0.08"/>
+      <stop offset="86%" stop-color="#000000" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.07"/>
+    </linearGradient>
+
+    <!-- Milled recessed slot lip bevel -->
+    <linearGradient id="slot-lip-grad" x1="556" y1="180" x2="640" y2="844" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0A0A0E" stop-opacity="0.9"/>
+      <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.20"/>
+    </linearGradient>
+
+    <!-- Tucked warm-ivory card edge inside the slot -->
+    <linearGradient id="ivory-edge" x1="598" y1="208" x2="598" y2="816" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFDF8"/>
+      <stop offset="52%" stop-color="#F2EAE0"/>
+      <stop offset="100%" stop-color="#D7CCBC"/>
+    </linearGradient>
+
+    <!-- Shadow cast by obsidian left lip onto the tucked ivory card edge -->
+    <linearGradient id="ivory-tuck-ao" x1="574" y1="512" x2="606" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B0A0F" stop-opacity="0.62"/>
+      <stop offset="44%" stop-color="#0B0A0F" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#0B0A0F" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Vermilion-persimmon sculpted matte-satin pull-tab -->
+    <linearGradient id="tab-grad" x1="798" y1="288" x2="798" y2="736" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF7B52"/>
+      <stop offset="14%" stop-color="#F55B34"/>
+      <stop offset="64%" stop-color="#DC401B"/>
+      <stop offset="100%" stop-color="#AE280C"/>
+    </linearGradient>
+
+    <!-- Soft studio top-down satin glow on tab -->
+    <radialGradient id="tab-satin" cx="810" cy="306" r="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFC4AB" stop-opacity="0.34"/>
+      <stop offset="48%" stop-color="#FF8C66" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#FF8C66" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Smooth left ambient occlusion where tab slides deep into milled slot -->
+    <linearGradient id="tab-slot-ao" x1="612" y1="512" x2="740" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2E0700" stop-opacity="0.62"/>
+      <stop offset="22%" stop-color="#3E0B01" stop-opacity="0.30"/>
+      <stop offset="58%" stop-color="#4A1003" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#4A1003" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Tab top/bottom specular bevel stroke -->
+    <linearGradient id="tab-rim" x1="798" y1="288" x2="798" y2="736" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFD8C7" stop-opacity="0.80"/>
+      <stop offset="14%" stop-color="#FFA98C" stop-opacity="0.24"/>
+      <stop offset="86%" stop-color="#5A1202" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#380800" stop-opacity="0.52"/>
+    </linearGradient>
+
+    <!-- Warm ivory tactile pull grip -->
+    <linearGradient id="grip-pill" x1="872" y1="416" x2="872" y2="608" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFDF9"/>
+      <stop offset="100%" stop-color="#F2DED1"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Ultra-smooth 12-layer drop shadow under squircle (zero banding, inside 1024x1024) -->
+  <g>
+    <path d="M 384.3 100.0 L 639.7 100.0 C 721.5 100.0 762.5 100.0 799.4 112.2 C 853.8 130.1 893.9 170.2 911.8 224.6 C 924.0 261.5 924.0 302.5 924.0 384.3 L 924.0 639.7 C 924.0 721.5 924.0 762.5 911.8 799.4 C 893.9 853.8 853.8 893.9 799.4 911.8 C 762.5 924.0 721.5 924.0 639.7 924.0 L 384.3 924.0 C 302.5 924.0 261.5 924.0 224.6 911.8 C 170.2 893.9 130.1 853.8 112.2 799.4 C 100.0 762.5 100.0 721.5 100.0 639.7 L 100.0 384.3 C 100.0 302.5 100.0 261.5 112.2 224.6 C 130.1 170.2 170.2 130.1 224.6 112.2 C 261.5 100.0 302.5 100.0 384.3 100.0 Z" fill="#000000" opacity="0.011" transform="translate(512, 545) scale(1.036) translate(-512, -512)"/>
+    <path d="M 384.3 100.0 L 639.7 100.0 C 721.5 100.0 762.5 100.0 799.4 112.2 C 853.8 130.1 893.9 170.2 911.8 224.6 C 924.0 261.5 924.0 302.5 924.0 384.3 L 924.0 639.7 C 924.0 721.5 924.0 762.5 911.8 799.4 C 893.9 853.8 853.8 893.9 799.4 911.8 C 762.5 924.0 721.5 924.0 639.7 924.0 L 384.3 924.0 C 302.5 924.0 261.5 924.0 224.6 911.8 C 170.2 893.9 130.1 853.8 112.2 799.4 C 100.0 762.5 100.0 721.5 100.0 639.7 L 100.0 384.3 C 100.0 302.5 100.0 261.5 112.2 224.6 C 130.1 170.2 170.2 130.1 224.6 112.2 C 261.5 100.0 302.5 100.0 384.3 100.0 Z" fill="#000000" opacity="0.014" transform="translate(512, 542) scale(1.032) translate(-512, -512)"/>
+    <path d="M 384.3 100.0 L 639.7 100.0 C 721.5 100.0 762.5 100.0 799.4 112.2 C 853.8 130.1 893.9 170.2 911.8 224.6 C 924.0 261.5 924.0 302.5 924.0 384.3 L 924.0 639.7 C 924.0 721.5 924.0 762.5 911.8 799.4 C 893.9 853.8 853.8 893.9 799.4 911.8 C 762.5 924.0 721.5 924.0 639.7 924.0 L 384.3 924.0 C 302.5 924.0 261.5 924.0 224.6 911.8 C 170.2 893.9 130.1 853.8 112.2 799.4 C 100.0 762.5 100.0 721.5 100.0 639.7 L 100.0 384.3 C 100.0 302.5 100.0 261.5 112.2 224.6 C 130.1 170.2 170.2 130.1 224.6 112.2 C 261.5 100.0 302.5 100.0 384.3 100.0 Z" fill="#000000" opacity="0.017" transform="translate(512, 539) scale(1.028) translate(-512, -512)"/>
+    <path d="M 384.3 100.0 L 639.7 100.0 C 721.5 100.0 762.5 100.0 799.4 112.2 C 853.8 130.1 893.9 170.2 911.8 224.6 C 924.0 261.5 924.0 302.5 924.0 384.3 L 924.0 639.7 C 924.0 721.5 924.0 762.5 911.8 799.4 C 893.9 853.8 853.8 893.9 799.4 911.8 C 762.5 924.0 721.5 924.0 639.7 924.0 L 384.3 924.0 C 302.5 924.0 261.5 924.0 224.6 911.8 C 170.2 893.9 130.1 853.8 112.2 799.4 C 100.0 762.5 100.0 721.5 100.0 639.7 L 100.0 384.3 C 100.0 302.5 100.0 261.5 112.2 224.6 C 130.1 170.2 170.2 130.1 224.6 112.2 C 261.5 100.0 302.5 100.0 384.3 100.0 Z" fill="#000000" opacity="0.020" transform="translate(512, 536) scale(1.024) translate(-512, -512)"/>
+    <path d="M 384.3 100.0 L 639.7 100.0 C 721.5 100.0 762.5 100.0 799.4 112.2 C 853.8 130.1 893.9 170.2 911.8 224.6 C 924.0 261.5 924.0 302.5 924.0 384.3 L 924.0 639.7 C 924.0 721.5 924.0 762.5 911.8 799.4 C 893.9 853.8 853.8 893.9 799.4 911.8 C 762.5 924.0 721.5 924.0 639.7 924.0 L 384.3 924.0 C 302.5 924.0 261.5 924.0 224.6 911.8 C 170.2 893.9 130.1 853.8 112.2 799.4 C 100.0 762.5 100.0 721.5 100.0 639.7 L 100.0 384.3 C 100.0 302.5 100.0 261.5 112.2 224.6 C 130.1 170.2 170.2 130.1 224.6 112.2 C 261.5 100.0 302.5 100.0 384.3 100.0 Z" fill="#000000" opacity="0.022" transform="translate(512, 533) scale(1.020) translate(-512, -512)"/>
+    <path d="M 384.3 100.0 L 639.7 100.0 C 721.5 100.0 762.5 100.0 799.4 112.2 C 853.8 130.1 893.9 170.2 911.8 224.6 C 924.0 261.5 924.0 302.5 924.0 384.3 L 924.0 639.7 C 924.0 721.5 924.0 762.5 911.8 799.4 C 893.9 853.8 853.8 893.9 799.4 911.8 C 762.5 924.0 721.5 924.0 639.7 924.0 L 384.3 924.0 C 302.5 924.0 261.5 924.0 224.6 911.8 C 170.2 893.9 130.1 853.8 112.2 799.4 C 100.0 762.5 100.0 721.5 100.0 639.7 L 100.0 384.3 C 100.0 302.5 100.0 261.5 112.2 224.6 C 130.1 170.2 170.2 130.1 224.6 112.2 C 261.5 100.0 302.5 100.0 384.3 100.0 Z" fill="#000000" opacity="0.024" transform="translate(512, 530) scale(1.016) translate(-512, -512)"/>
+    <path d="M 384.3 100.0 L 639.7 100.0 C 721.5 100.0 762.5 100.0 799.4 112.2 C 853.8 130.1 893.9 170.2 911.8 224.6 C 924.0 261.5 924.0 302.5 924.0 384.3 L 924.0 639.7 C 924.0 721.5 924.0 762.5 911.8 799.4 C 893.9 853.8 853.8 893.9 799.4 911.8 C 762.5 924.0 721.5 924.0 639.7 924.0 L 384.3 924.0 C 302.5 924.0 261.5 924.0 224.6 911.8 C 170.2 893.9 130.1 853.8 112.2 799.4 C 100.0 762.5 100.0 721.5 100.0 639.7 L 100.0 384.3 C 100.0 302.5 100.0 261.5 112.2 224.6 C 130.1 170.2 170.2 130.1 224.6 112.2 C 261.5 100.0 302.5 100.0 384.3 100.0 Z" fill="#000000" opacity="0.026" transform="translate(512, 527) scale(1.012) translate(-512, -512)"/>
+    <path d="M 384.3 100.0 L 639.7 100.0 C 721.5 100.0 762.5 100.0 799.4 112.2 C 853.8 130.1 893.9 170.2 911.8 224.6 C 924.0 261.5 924.0 302.5 924.0 384.3 L 924.0 639.7 C 924.0 721.5 924.0 762.5 911.8 799.4 C 893.9 853.8 853.8 893.9 799.4 911.8 C 762.5 924.0 721.5 924.0 639.7 924.0 L 384.3 924.0 C 302.5 924.0 261.5 924.0 224.6 911.8 C 170.2 893.9 130.1 853.8 112.2 799.4 C 100.0 762.5 100.0 721.5 100.0 639.7 L 100.0 384.3 C 100.0 302.5 100.0 261.5 112.2 224.6 C 130.1 170.2 170.2 130.1 224.6 112.2 C 261.5 100.0 302.5 100.0 384.3 100.0 Z" fill="#000000" opacity="0.028" transform="translate(512, 524) scale(1.008) translate(-512, -512)"/>
+    <path d="M 384.3 100.0 L 639.7 100.0 C 721.5 100.0 762.5 100.0 799.4 112.2 C 853.8 130.1 893.9 170.2 911.8 224.6 C 924.0 261.5 924.0 302.5 924.0 384.3 L 924.0 639.7 C 924.0 721.5 924.0 762.5 911.8 799.4 C 893.9 853.8 853.8 893.9 799.4 911.8 C 762.5 924.0 721.5 924.0 639.7 924.0 L 384.3 924.0 C 302.5 924.0 261.5 924.0 224.6 911.8 C 170.2 893.9 130.1 853.8 112.2 799.4 C 100.0 762.5 100.0 721.5 100.0 639.7 L 100.0 384.3 C 100.0 302.5 100.0 261.5 112.2 224.6 C 130.1 170.2 170.2 130.1 224.6 112.2 C 261.5 100.0 302.5 100.0 384.3 100.0 Z" fill="#000000" opacity="0.032" transform="translate(512, 521) scale(1.004) translate(-512, -512)"/>
+    <path d="M 384.3 100.0 L 639.7 100.0 C 721.5 100.0 762.5 100.0 799.4 112.2 C 853.8 130.1 893.9 170.2 911.8 224.6 C 924.0 261.5 924.0 302.5 924.0 384.3 L 924.0 639.7 C 924.0 721.5 924.0 762.5 911.8 799.4 C 893.9 853.8 853.8 893.9 799.4 911.8 C 762.5 924.0 721.5 924.0 639.7 924.0 L 384.3 924.0 C 302.5 924.0 261.5 924.0 224.6 911.8 C 170.2 893.9 130.1 853.8 112.2 799.4 C 100.0 762.5 100.0 721.5 100.0 639.7 L 100.0 384.3 C 100.0 302.5 100.0 261.5 112.2 224.6 C 130.1 170.2 170.2 130.1 224.6 112.2 C 261.5 100.0 302.5 100.0 384.3 100.0 Z" fill="#000000" opacity="0.036" transform="translate(0, 5)"/>
+  </g>
+
+  <!-- Main Obsidian Squircle Body -->
+  <g clip-path="url(#squircle-clip)">
+    <rect x="100" y="100" width="824" height="824" fill="url(#obsidian-bg)"/>
+    <rect x="100" y="100" width="824" height="824" fill="url(#top-sheen)"/>
+    <rect x="570" y="100" width="354" height="824" fill="url(#flank-depth)"/>
+
+    <!-- Recessed milled vertical tuck-slot pocket (slightly wider for crisp 16px/32px readability) -->
+    <rect x="556" y="178" width="82" height="668" rx="41" fill="none" stroke="url(#slot-lip-grad)" stroke-width="5"/>
+    <rect x="558" y="180" width="78" height="664" rx="39" fill="#07070B"/>
+    <rect x="564" y="186" width="66" height="652" rx="33" fill="#0E0D14"/>
+
+    <!-- Tucked warm-ivory slip edge visible inside the milled slot -->
+    <rect x="574" y="206" width="46" height="612" rx="23" fill="url(#ivory-edge)"/>
+    <rect x="575.5" y="207.5" width="43" height="609" rx="21.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.76" stroke-width="2"/>
+    <!-- Smooth tuck shadow cast by left obsidian lip over the ivory edge -->
+    <rect x="574" y="206" width="32" height="612" rx="16" fill="url(#ivory-tuck-ao)"/>
+
+    <!-- Smooth rounded cast shadow of the vermilion tab falling onto the obsidian deck -->
+    <path d="M 612 288 L 912 288 C 951.8 288 984 320.2 984 360 L 984 664 C 984 703.8 951.8 736 912 736 L 612 736 Z" fill="#000000" opacity="0.025" transform="translate(0, 44) scale(1.0, 1.04) translate(0, -20)"/>
+    <path d="M 612 288 L 912 288 C 951.8 288 984 320.2 984 360 L 984 664 C 984 703.8 951.8 736 912 736 L 612 736 Z" fill="#000000" opacity="0.032" transform="translate(0, 36) scale(1.0, 1.03) translate(0, -15)"/>
+    <path d="M 612 288 L 912 288 C 951.8 288 984 320.2 984 360 L 984 664 C 984 703.8 951.8 736 912 736 L 612 736 Z" fill="#000000" opacity="0.042" transform="translate(0, 28) scale(1.0, 1.02) translate(0, -10)"/>
+    <path d="M 612 288 L 912 288 C 951.8 288 984 320.2 984 360 L 984 664 C 984 703.8 951.8 736 912 736 L 612 736 Z" fill="#000000" opacity="0.055" transform="translate(0, 20) scale(1.0, 1.01) translate(0, -5)"/>
+    <path d="M 612 288 L 912 288 C 951.8 288 984 320.2 984 360 L 984 664 C 984 703.8 951.8 736 912 736 L 612 736 Z" fill="#000000" opacity="0.072" transform="translate(0, 14)"/>
+    <path d="M 612 288 L 912 288 C 951.8 288 984 320.2 984 360 L 984 664 C 984 703.8 951.8 736 912 736 L 612 736 Z" fill="#000000" opacity="0.095" transform="translate(0, 8)"/>
+    <path d="M 612 288 L 912 288 C 951.8 288 984 320.2 984 360 L 984 664 C 984 703.8 951.8 736 912 736 L 612 736 Z" fill="#000000" opacity="0.120" transform="translate(0, 4)"/>
+  </g>
+
+  <!-- Tab, kept flush with the right edge: macOS shrinks icons that leave the rounded square -->
+  <g clip-path="url(#squircle-clip)">
+  <g clip-path="url(#tab-clip)">
+    <rect x="612" y="288" width="372" height="448" fill="url(#tab-grad)"/>
+    <rect x="612" y="288" width="372" height="448" fill="url(#tab-satin)"/>
+    <rect x="612" y="288" width="140" height="448" fill="url(#tab-slot-ao)"/>
+  </g>
+
+  <!-- Crisp specular bevel around protruding pull-tab -->
+  <path d="M 614 290 L 912 290 C 950.7 290 982 321.3 982 360 L 982 664 C 982 702.7 950.7 734 912 734 L 614 734" fill="none" stroke="url(#tab-rim)" stroke-width="4"/>
+
+  <!-- Razor-flush contact shadow crease right at slot insertion edge (exact height, no protruding round-cap nubs) -->
+  <rect x="609" y="288" width="6.5" height="448" fill="#08070B"/>
+
+  <g transform="translate(-38 0)">
+  <rect x="850" y="414" width="44" height="196" rx="22" fill="#6E1603" opacity="0.16" transform="translate(0, 10)"/>
+  <rect x="850" y="414" width="44" height="196" rx="22" fill="#6E1603" opacity="0.24" transform="translate(0, 5)"/>
+  <rect x="850" y="414" width="44" height="196" rx="22" fill="url(#grip-pill)"/>
+  <rect x="851.5" y="415.5" width="41" height="193" rx="20.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.82" stroke-width="2"/>
+  </g>
+  </g>
+  <!-- Inner squircle rim bevel -->
+  <path d="M 383.3 102.0 L 640.7 102.0 C 721.7 102.0 762.2 102.0 798.7 114.1 C 852.6 131.8 892.2 171.4 909.9 225.3 C 922.0 261.8 922.0 302.3 922.0 383.3 L 922.0 640.7 C 922.0 721.7 922.0 762.2 909.9 798.7 C 892.2 852.6 852.6 892.2 798.7 909.9 C 762.2 922.0 721.7 922.0 640.7 922.0 L 383.3 922.0 C 302.3 922.0 261.8 922.0 225.3 909.9 C 171.4 892.2 131.8 852.6 114.1 798.7 C 102.0 762.2 102.0 721.7 102.0 640.7 L 102.0 383.3 C 102.0 302.3 102.0 261.8 114.1 225.3 C 131.8 171.4 171.4 131.8 225.3 114.1 C 261.8 102.0 302.3 102.0 383.3 102.0 Z" fill="none" stroke="url(#rim-light)" stroke-width="3.5"/>
+
+</svg>
