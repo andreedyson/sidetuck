@@ -5,7 +5,11 @@ struct TaskListView: View {
     let model: DrawerModel
 
     private static let rowSpacing: CGFloat = 3
-    private static let completedPreview = 2
+    private static let bottomInset: CGFloat = 12
+
+    @ViewState private var viewportHeight: CGFloat = 0
+    @ViewState private var completedHeaderFrame: CGRect = .zero
+    @ViewState private var completedSizes: [UUID: CGSize] = [:]
 
     @ViewState private var hasMoreAbove = false
     @ViewState private var hasMoreBelow = false
@@ -25,10 +29,13 @@ struct TaskListView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 content
-                    .padding(.horizontal, 10).padding(.top, 8).padding(.bottom, 24)
+                    .padding(.top, 8).padding(.bottom, Self.bottomInset)
+                    .coordinateSpace(name: "taskContent")
+                    .padding(.horizontal, 10)
                     .id("top")
             }
             .scrollIndicators(.never)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { viewportHeight = $0 }
             .onScrollGeometryChange(for: [Bool].self) { g in
                 let y = g.contentOffset.y + g.contentInsets.top
                 return [y > 4, y + g.containerSize.height < g.contentSize.height - 4]
@@ -60,7 +67,7 @@ struct TaskListView: View {
                 TaskRow(model: model, task: focus).id(focus.id).transition(.opacity)
                     .padding(.bottom, 4)
             }
-            if active.isEmpty, model.focusTask == nil {
+            if active.isEmpty, model.focusTask == nil, done.isEmpty {
                 empty
             } else if !active.isEmpty {
                 sectionLabel("Today", count: active.count)
@@ -69,9 +76,23 @@ struct TaskListView: View {
                 }
             }
             if !done.isEmpty {
-                completedHeader(count: done.count)
-                ForEach(model.showAllCompleted ? done : Array(done.prefix(Self.completedPreview))) { task in
-                    TaskRow(model: model, task: task).transition(.opacity)
+                let preview = previewCount(for: done)
+                completedHeader(count: done.count, canExpand: preview < done.count)
+                    .onGeometryChange(for: CGRect.self) {
+                        $0.frame(in: .named("taskContent"))
+                    } action: { completedHeaderFrame = $0 }
+                let rows = done.prefix(model.showAllCompleted ? done.count : preview)
+                ForEach(rows) { task in
+                    TaskRow(model: model, task: task)
+                        .onGeometryChange(for: CGSize?.self) {
+                            model.editingID == task.id ? nil : $0.size
+                        } action: { completedSizes[task.id] = $0 }
+                        .transition(.opacity)
+                }
+                .onChange(of: done) {
+                    // Hidden tasks may have lost a tag or been edited under another filter.
+                    let visible = Set(rows.map(\.id))
+                    completedSizes = completedSizes.filter { visible.contains($0.key) }
                 }
             }
         }
@@ -132,22 +153,48 @@ struct TaskListView: View {
         .padding(.horizontal, 10).padding(.top, 6).padding(.bottom, 3)
     }
 
-    private func completedHeader(count: Int) -> some View {
+    // Measure from the content origin so scrolling never changes the preview.
+    private func previewCount(for done: [TaskItem]) -> Int {
+        var space = viewportHeight - completedHeaderFrame.maxY - Self.bottomInset
+        var count = 0
+        for task in done {
+            // Start with the minimum row height until SwiftUI measures the title at this width.
+            let height: CGFloat
+            if let size = completedSizes[task.id], size.width == completedHeaderFrame.width {
+                height = size.height
+            } else {
+                height = 37 // 18 pt checkbox + 9 pt top and 10 pt bottom padding
+            }
+            space -= height + Self.rowSpacing
+            if space < 0 { break }
+            count += 1
+        }
+        // Keep an inline editor mounted as its text grows.
+        if let id = model.editingID, let index = done.firstIndex(where: { $0.id == id }) {
+            return max(count, index + 1)
+        }
+        // The newest item stays reachable by scrolling even if it alone exceeds the space.
+        return max(1, count)
+    }
+
+    private func completedHeader(count: Int, canExpand: Bool) -> some View {
         HStack(spacing: 6) {
-            Button {
-                withAnimation(DrawerModel.spring) { model.showAllCompleted.toggle() }
-            } label: {
-                HStack(spacing: 5) {
-                    Text("Completed (\(count))").monospacedDigit()
-                    if count > Self.completedPreview {
+            let title = Text("Completed (\(count))").monospacedDigit()
+            if canExpand {
+                Button {
+                    withAnimation(DrawerModel.spring) { model.showAllCompleted.toggle() }
+                } label: {
+                    HStack(spacing: 5) {
+                        title
                         Image(systemName: "chevron.right").font(.system(size: 8.5, weight: .bold))
                             .rotationEffect(.degrees(model.showAllCompleted ? 90 : 0))
                     }
+                    .contentShape(.rect)
                 }
-                .contentShape(.rect)
+                .accessibilityHint(model.showAllCompleted ? "Show fewer" : "Show all")
+            } else {
+                title
             }
-            .allowsHitTesting(count > Self.completedPreview)
-            .accessibilityHint(model.showAllCompleted ? "Show fewer" : "Show all")
             Spacer()
             Button("Clear Done") { model.clearCompleted() }
         }

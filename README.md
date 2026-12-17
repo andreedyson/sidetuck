@@ -116,6 +116,7 @@ That compiles a release binary, generates the app icon, bundles `build/Sidetuck.
 | Type `#tag` anywhere in a task | Categorize it (filter pill appears automatically) |
 | Paste multi-line text / bullet list | Splits into one task per line |
 | Right-click a task → Tag | Assign, change, or remove its tag |
+| Click **Completed** when the chevron appears | Switch between all completed tasks and a preview that fits below open tasks |
 | Double-click a task | Edit inline (adding `#newtag` updates its tag) |
 | Drag a task | Reorder smoothly |
 | Drag the edge tab up / down | Reposition along the screen edge |
