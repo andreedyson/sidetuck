@@ -9,15 +9,26 @@ struct DrawerView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            header
-            quickAdd
-            if !model.filterTags.isEmpty { FilterBar(model: model).transition(.opacity) }
-            Divider().opacity(0.6)
-            TaskListView(model: model)
+            ZStack {
+                VStack(spacing: 0) {
+                    header
+                    quickAdd
+                    if !model.filterTags.isEmpty { FilterBar(model: model).transition(.opacity) }
+                    Divider().opacity(0.6)
+                    TaskListView(model: model)
+                }
+                .opacity(model.showSettings ? 0 : 1)
+                .allowsHitTesting(!model.showSettings)
+                .accessibilityHidden(model.showSettings)
+
+                if model.showSettings {
+                    SettingsPane(model: model)
+                        .transition(.opacity)
+                }
+            }
             Divider().opacity(0.6)
             footer
         }
-        .overlay { settingsCard }
         .overlay(alignment: .bottom) { toast }
         .background(scheme == .dark ? Color(hex: 0x161922).opacity(0.5) : .white.opacity(0.72))
         .clipShape(.rect(cornerRadius: 16))
@@ -121,17 +132,6 @@ struct DrawerView: View {
             .id(toast.id)
         }
     }
-
-    @ViewBuilder private var settingsCard: some View {
-        if model.showSettings {
-            ZStack(alignment: .bottomTrailing) {
-                Color.black.opacity(0.001).onTapGesture { model.closeSettings() }
-                SettingsCard(model: model)
-                    .padding(.trailing, 10).padding(.bottom, 44)
-                    .transition(.scale(scale: 0.95, anchor: .bottomTrailing).combined(with: .opacity))
-            }
-        }
-    }
 }
 
 private struct FilterBar: View {
@@ -176,123 +176,171 @@ private struct FilterBar: View {
     }
 }
 
-private struct SettingsCard: View {
+private struct SettingsPane: View {
     let model: DrawerModel
+    @Environment(\.colorScheme) private var scheme
     @Environment(\.sidetuckAccent) private var accent
 
     var body: some View {
         let settings = model.settings
-        VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Text("Accent")
-                Spacer(minLength: 8)
-                HStack(spacing: 5) {
-                    ForEach(AccentTheme.allCases) { theme in
-                        AccentDot(theme: theme, selected: settings.accent == theme) {
-                            settings.accent = theme
+        VStack(spacing: 0) {
+            HStack(spacing: 8) {
+                IconButton(symbol: "chevron.left", help: "Back to tasks (Esc)") { model.closeSettings() }
+                Text("Settings").font(.system(size: 14, weight: .semibold))
+                Spacer(minLength: 0)
+                Button("Done") { model.closeSettings() }
+                    .buttonStyle(.plain)
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(accent.badge(for: scheme))
+                    .padding(.horizontal, 9).padding(.vertical, 4)
+                    .background(accent.color.opacity(scheme == .dark ? 0.16 : 0.10), in: .capsule)
+                    .contentShape(.capsule)
+            }
+            .padding(.leading, 10).padding(.trailing, 14)
+            .padding(.top, 14).padding(.bottom, 12)
+
+            Divider().opacity(0.6)
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    section("Appearance") {
+                        settingRow("Accent") {
+                            HStack(spacing: 4) {
+                                ForEach(AccentTheme.allCases) { theme in
+                                    AccentDot(theme: theme, selected: settings.accent == theme) {
+                                        settings.accent = theme
+                                    }
+                                }
+                            }
+                        }
+                        hairline
+                        settingRow("Theme") {
+                            SegmentedChoice(
+                                options: AppearanceMode.allCases,
+                                label: \.label,
+                                selection: Binding(get: { settings.appearance }, set: { settings.appearance = $0 })
+                            )
+                        }
+                        hairline
+                        settingRow("Edge") {
+                            SegmentedChoice(
+                                options: ScreenEdge.allCases,
+                                label: \.label,
+                                selection: Binding(get: { settings.edge }, set: { settings.edge = $0 })
+                            )
+                        }
+                        hairline
+                        settingRow("Width") {
+                            SegmentedChoice(
+                                options: DrawerWidth.allCases,
+                                label: \.label,
+                                selection: Binding(get: { settings.drawerWidth }, set: { settings.drawerWidth = $0 })
+                            )
                         }
                     }
+
+                    section("Behavior") {
+                        toggle("Show edge tab", Binding(get: { settings.showEdgeTab }, set: { settings.showEdgeTab = $0 }))
+                        hairline
+                        toggle("Hover tab to peek", Binding(get: { settings.hoverToPeek }, set: { settings.hoverToPeek = $0 }))
+                            .disabled(!settings.showEdgeTab)
+                            .opacity(settings.showEdgeTab ? 1 : 0.45)
+                        hairline
+                        toggle("Clear completed (24h)", Binding(get: { settings.autoArchive }, set: { model.setAutoArchive($0) }))
+                        hairline
+                        toggle("Launch at Login", Binding(get: { model.launchAtLogin }, set: { model.setLaunchAtLogin($0) }))
+                        hairline
+                        settingRow("Shortcut") {
+                            Button {
+                                if model.isRecordingShortcut { model.stopRecording() } else { model.startRecording() }
+                            } label: {
+                                Text(model.isRecordingShortcut ? "Press keys…" : model.activeShortcut?.label ?? "Set…")
+                                    .font(.system(size: 11.5, weight: .medium))
+                                    .padding(.horizontal, 9).padding(.vertical, 3.5)
+                                    .background(model.isRecordingShortcut ? accent.color.opacity(0.25) : .primary.opacity(0.09), in: .rect(cornerRadius: 6))
+                                    .contentShape(.rect)
+                            }
+                            .buttonStyle(.plain)
+                            .help("Click, then press a new shortcut. Esc cancels.")
+                        }
+                    }
+
+                    section("Data") {
+                        SettingsRow(title: "Copy All as Markdown", symbol: "doc.on.doc") { model.copyMarkdown() }
+                        hairline
+                        SettingsRow(title: "Export Markdown…", symbol: "square.and.arrow.up") { model.closeSettings(); model.onExport() }
+                    }
+
+                    groupBox {
+                        SettingsRow(title: "Quit Sidetuck", symbol: "power", destructive: true) { NSApp.terminate(nil) }
+                    }
                 }
+                .padding(.horizontal, 14).padding(.top, 14).padding(.bottom, 18)
             }
-            .padding(.horizontal, 10).frame(height: 32)
-
-            HStack {
-                Text("Theme")
-                Spacer(minLength: 8)
-                SegmentedChoice(
-                    options: AppearanceMode.allCases,
-                    label: \.label,
-                    selection: Binding(get: { settings.appearance }, set: { settings.appearance = $0 })
-                )
-            }
-            .padding(.horizontal, 10).frame(height: 32)
-
-            HStack {
-                Text("Edge")
-                Spacer(minLength: 8)
-                SegmentedChoice(
-                    options: ScreenEdge.allCases,
-                    label: \.label,
-                    selection: Binding(get: { settings.edge }, set: { settings.edge = $0 })
-                )
-            }
-            .padding(.horizontal, 10).frame(height: 32)
-
-            HStack {
-                Text("Width")
-                Spacer(minLength: 8)
-                SegmentedChoice(
-                    options: DrawerWidth.allCases,
-                    label: \.label,
-                    selection: Binding(get: { settings.drawerWidth }, set: { settings.drawerWidth = $0 })
-                )
-            }
-            .padding(.horizontal, 10).frame(height: 32)
-
-            Divider().padding(.vertical, 5).padding(.horizontal, 10)
-
-            toggle("Show edge tab", Binding(get: { settings.showEdgeTab }, set: { settings.showEdgeTab = $0 }))
-            toggle("Hover tab to peek", Binding(get: { settings.hoverToPeek }, set: { settings.hoverToPeek = $0 }))
-                .disabled(!settings.showEdgeTab)
-                .opacity(settings.showEdgeTab ? 1 : 0.45)
-            toggle("Clear completed after 24h", Binding(get: { settings.autoArchive }, set: { model.setAutoArchive($0) }))
-            toggle("Launch at Login", Binding(get: { model.launchAtLogin }, set: { model.setLaunchAtLogin($0) }))
-            HStack {
-                Text("Shortcut")
-                Spacer()
-                Button {
-                    if model.isRecordingShortcut { model.stopRecording() } else { model.startRecording() }
-                } label: {
-                    Text(model.isRecordingShortcut ? "Press keys…" : model.activeShortcut?.label ?? "Set…")
-                        .font(.system(size: 12, weight: .medium))
-                        .padding(.horizontal, 9).padding(.vertical, 3.5)
-                        .background(model.isRecordingShortcut ? accent.color.opacity(0.25) : .primary.opacity(0.09), in: .rect(cornerRadius: 6))
-                        .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .help("Click, then press a new shortcut. Esc cancels.")
-            }
-            .padding(.horizontal, 10).frame(height: 32)
-            Divider().padding(.vertical, 5).padding(.horizontal, 10)
-            row("Copy All as Markdown", "doc.on.doc") { model.copyMarkdown() }
-            row("Export Markdown…", "square.and.arrow.up") { model.closeSettings(); model.onExport() }
-            Divider().padding(.vertical, 5).padding(.horizontal, 10)
-            row("Quit Sidetuck", "power") { NSApp.terminate(nil) }
+            .scrollIndicators(.never)
+            .font(.system(size: 12.5))
         }
-        .font(.system(size: 12.5))
-        .padding(6)
-        .frame(width: 266)
-        .background(.regularMaterial, in: .rect(cornerRadius: 13))
-        .overlay { RoundedRectangle(cornerRadius: 13).strokeBorder(.primary.opacity(0.13)) }
-        .shadow(color: .black.opacity(0.25), radius: 18, y: 8)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title.uppercased())
+                .font(.system(size: 10, weight: .semibold))
+                .tracking(0.5)
+                .foregroundStyle(.primary.opacity(0.45))
+                .padding(.leading, 4)
+            groupBox(content: content)
+        }
+    }
+
+    private func groupBox<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        VStack(spacing: 0, content: content)
+            .background(.primary.opacity(scheme == .dark ? 0.055 : 0.045), in: .rect(cornerRadius: 11))
+            .overlay {
+                RoundedRectangle(cornerRadius: 11)
+                    .strokeBorder(.primary.opacity(scheme == .dark ? 0.09 : 0.07), lineWidth: 1)
+            }
+            .clipShape(.rect(cornerRadius: 11))
+    }
+
+    private var hairline: some View {
+        Divider().opacity(0.45).padding(.leading, 12)
+    }
+
+    private func settingRow<Control: View>(_ title: String, @ViewBuilder control: () -> Control) -> some View {
+        HStack(spacing: 8) {
+            Text(title).lineLimit(1)
+            Spacer(minLength: 6)
+            control()
+        }
+        .padding(.horizontal, 12).frame(height: 36)
     }
 
     private func toggle(_ title: String, _ value: Binding<Bool>) -> some View {
-        Toggle(isOn: value) { Text(title).frame(maxWidth: .infinity, alignment: .leading) }
+        Toggle(isOn: value) { Text(title).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading) }
             .toggleStyle(.switch).controlSize(.mini).tint(accent.color)
-            .padding(.horizontal, 10).frame(height: 30)
-    }
-
-    private func row(_ title: String, _ symbol: String, action: @escaping () -> Void) -> some View {
-        SettingsRow(title: title, symbol: symbol, action: action)
+            .padding(.horizontal, 12).frame(height: 35)
     }
 }
 
 private struct SettingsRow: View {
     let title: String
     let symbol: String
+    var destructive = false
     let action: () -> Void
     @ViewState private var hovering = false
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 8) {
-                Image(systemName: symbol).frame(width: 16).opacity(0.65)
+            HStack(spacing: 9) {
+                Image(systemName: symbol).frame(width: 16).opacity(destructive ? 0.85 : 0.65)
                 Text(title)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 10).frame(height: 30)
-            .background(.primary.opacity(hovering ? 0.09 : 0), in: .rect(cornerRadius: 8))
+            .foregroundStyle(destructive && hovering ? Color.red : Color.primary)
+            .padding(.horizontal, 12).frame(height: 35)
+            .background(destructive && hovering ? Color.red.opacity(0.10) : Color.primary.opacity(hovering ? 0.07 : 0))
             .contentShape(.rect)
         }
         .buttonStyle(.plain)

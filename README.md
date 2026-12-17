@@ -59,7 +59,7 @@ Most to-do apps ask you to switch windows, sign into a cloud workspace, or run a
 Open Settings from the gear icon at the bottom-right corner of the drawer (or the menu bar icon). Every change previews live with zero clutter:
 
 <p align="center">
-  <img src="docs/customize.png" alt="Sidetuck customization popover showing accent colors, light/dark theme, left/right screen edge, drawer widths, and shortcut recorder" width="90%" />
+  <img src="docs/customize.png" alt="Sidetuck Settings pane in Dark Mode (Persimmon) and Light Mode (Emerald, Slim) showing accent colors, theme, left/right screen edge, drawer widths, and shortcut recorder" width="90%" />
 </p>
 
 | Setting | Options |
