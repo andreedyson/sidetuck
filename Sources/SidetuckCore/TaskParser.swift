@@ -23,6 +23,15 @@ public enum TaskParser {
     private static let tagRegex = try! NSRegularExpression(
         pattern: #"(?:^|(?<=\s))#(\p{L}[\p{L}\p{N}_-]*)(?=$|[\s,.;:!?)])"#)
 
+    /// Accept the same names as quick-add, with or without a leading hash.
+    public static func tagName(_ input: String) -> String? {
+        let trimmed = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        let token = trimmed.hasPrefix("#") ? trimmed : "#" + trimmed
+        let full = NSRange(token.startIndex..., in: token)
+        guard tagRegex.firstMatch(in: token, range: full)?.range == full else { return nil }
+        return String(token.dropFirst())
+    }
+
     // "- ", "* ", "• ", "1. ", "1) ", "[ ] ", in any combination. "•" needs no space; "1.5 hours" is untouched.
     private static let bulletRegex = try! NSRegularExpression(
         pattern: #"^\s*(?:(?:[-*+–—]|\d{1,3}[.)]|\[[ xX]?\])\s+|[•◦‣▪●]\s*)+"#)

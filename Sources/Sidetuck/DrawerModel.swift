@@ -20,6 +20,14 @@ final class DrawerModel {
     var editingID: UUID?
     var showAllCompleted = false
     var showSettings = false
+    var showTags = false
+    struct TagEditor: Identifiable {
+        let id = UUID()
+        var original: String?
+        var taskID: UUID?
+    }
+    var tagEditor: TagEditor?
+    var showingTasks: Bool { !showSettings && !showTags && tagEditor == nil }
     var quickAddFocused = false
     var quickAddEmpty = true
     /// nil when the saved shortcut couldn't be registered.
@@ -53,9 +61,64 @@ final class DrawerModel {
     var activeTasks: [TaskItem] { visibleActive.filter { !$0.isPinned } }
     var completedTasks: [TaskItem] { store.completed(tag: filter).filter { !settling.contains($0.id) } }
 
-    /// A tag shows while it has open tasks or is selected.
+    /// Pinned filters stay available even with no open tasks.
     var filterTags: [String] {
-        store.allTags.filter { $0 == filter || store.activeCount(tag: $0) > 0 }
+        let active = Set(store.tasks.lazy.filter { !$0.isDone }.compactMap(\.tag))
+        return store.allTags.filter { $0 == filter || active.contains($0) || store.tagStyles[$0]?.isPinned == true }
+    }
+
+    func tagColor(_ tag: String) -> Color {
+        Color(hex: store.tagStyles[tag]?.color ?? TagPalette.defaultColor(tag))
+    }
+
+    func assignTag(_ name: String?, to id: UUID) {
+        animate {
+            store.setTag(name, for: id)
+            if filter != nil && filter != name { filter = nil }
+        }
+    }
+
+    func manageTags() {
+        animate {
+            stopRecording()
+            showTags = true
+            quickAddField?.window?.makeFirstResponder(nil)
+        }
+    }
+
+    func editTag(_ name: String? = nil, for taskID: UUID? = nil) {
+        animate {
+            tagEditor = TagEditor(original: name, taskID: taskID)
+            quickAddField?.window?.makeFirstResponder(nil)
+        }
+    }
+
+    func saveTag(_ input: String, style: TagStyle) {
+        animate {
+            guard let editor = tagEditor,
+                  let name = store.saveTag(input, replacing: editor.original, style: style) else { return }
+            if let original = editor.original, filter == original { filter = name }
+            if let id = editor.taskID { assignTag(name, to: id) }
+            toast = nil
+            backFromTags()
+        }
+    }
+
+    func deleteTag() {
+        guard let name = tagEditor?.original else { return }
+        animate {
+            store.deleteTag(name)
+            if filter == name { filter = nil }
+            toast = nil
+            backFromTags()
+        }
+    }
+
+    func backFromTags() {
+        animate(.easeOut(duration: 0.14)) {
+            if tagEditor != nil { tagEditor = nil } else { showTags = false }
+        }
+        if showingTasks { focusQuickAdd() }
     }
 
     // MARK: Actions
@@ -143,25 +206,38 @@ final class DrawerModel {
     }
 
     func escape() {
-        if isRecordingShortcut { stopRecording() } else if showSettings { closeSettings() } else if editingID != nil { cancelEdit() } else { onTuck() }
+        if tagEditor != nil || showTags { backFromTags() }
+        else if isRecordingShortcut { stopRecording() }
+        else if showSettings { closeSettings() }
+        else if editingID != nil { cancelEdit() }
+        else { onTuck() }
     }
 
     func openSettings() {
         animate(.spring(response: 0.26, dampingFraction: 0.9)) {
             refreshLaunchAtLogin()
             showSettings = true
+            showTags = false
+            tagEditor = nil
+            quickAddField?.window?.makeFirstResponder(nil)
         }
     }
 
     func closeSettings() {
         stopRecording()
-        animate(.easeOut(duration: 0.14)) { showSettings = false }
+        animate(.easeOut(duration: 0.14)) {
+            showSettings = false
+            showTags = false
+            tagEditor = nil
+        }
         focusQuickAdd()
     }
 
     func didTuck() {
         stopRecording()
         showSettings = false
+        showTags = false
+        tagEditor = nil
         editingID = nil
         toast = nil
     }
@@ -169,7 +245,7 @@ final class DrawerModel {
     func focusQuickAdd() {
         // Next turn, so a just-created or just-updated view tree is in the window.
         DispatchQueue.main.async { [weak self] in
-            guard let field = self?.quickAddField, let window = field.window, field.currentEditor() == nil else { return }
+            guard self?.showingTasks == true, let field = self?.quickAddField, let window = field.window, field.currentEditor() == nil else { return }
             window.makeFirstResponder(field)
         }
     }

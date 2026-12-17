@@ -1,10 +1,21 @@
 import Foundation
 import Observation
 
+public struct TagStyle: Codable, Equatable, Sendable {
+    public var color: UInt32
+    public var isPinned: Bool
+
+    public init(color: UInt32, isPinned: Bool) {
+        self.color = color
+        self.isPinned = isPinned
+    }
+}
+
 /// All task state and its JSON file. Main-thread only. `tasks` order is the user's order.
 @Observable
 public final class TaskStore {
     public private(set) var tasks: [TaskItem] = []
+    public private(set) var tagStyles: [String: TagStyle] = [:]
     /// Set when the last disk write failed, so the UI can say so instead of losing tasks quietly.
     public private(set) var saveError: String?
 
@@ -17,6 +28,7 @@ public final class TaskStore {
     private struct Document: Codable {
         var version = 1
         var tasks: [TaskItem]
+        var tagStyles: [String: TagStyle]?
     }
 
     public static var defaultDirectory: URL {
@@ -38,9 +50,9 @@ public final class TaskStore {
 
     public var activeCount: Int { tasks.lazy.filter { !$0.isDone }.count }
 
-    /// Every tag in use. Alphabetical, so tabs don't move around as tasks come and go.
+    /// Saved tags and tags in use. Alphabetical, so tabs don't move around as tasks come and go.
     public var allTags: [String] {
-        Set(tasks.compactMap(\.tag)).sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+        Set(tasks.compactMap(\.tag)).union(tagStyles.keys).sorted { $0.localizedStandardCompare($1) == .orderedAscending }
     }
 
     public func activeCount(tag: String?) -> Int {
@@ -53,6 +65,52 @@ public final class TaskStore {
             .sorted { $0.completedAt! > $1.completedAt! }
     }
 
+    // MARK: Tags
+
+    public func availableTagName(_ input: String, replacing original: String? = nil) -> String? {
+        guard let name = TaskParser.tagName(input),
+              !allTags.contains(where: { $0 != original && $0.lowercased() == name.lowercased() })
+        else { return nil }
+        return name
+    }
+
+    /// A saved tag stays available for reuse even after its last task is archived.
+    @discardableResult
+    public func saveTag(_ input: String, replacing original: String? = nil, style: TagStyle) -> String? {
+        guard let name = availableTagName(input, replacing: original) else { return nil }
+        if let original {
+            guard allTags.contains(original) else { return nil }
+            if original != name { replaceTag(original, with: name) }
+        }
+        tagStyles[name] = style
+        changed()
+        return name
+    }
+
+    public func deleteTag(_ name: String) {
+        replaceTag(name, with: nil)
+        changed()
+    }
+
+    private func replaceTag(_ name: String, with replacement: String?) {
+        tagStyles.removeValue(forKey: name)
+        var updated = tasks
+        for index in updated.indices where updated[index].tag == name {
+            updated[index].tag = replacement
+        }
+        tasks = updated
+    }
+
+    public func setTag(_ tag: String?, for id: UUID) {
+        guard let tag else {
+            update(id) { $0.tag = nil }
+            return
+        }
+        guard let name = TaskParser.tagName(tag) else { return }
+        let canonical = Tags.canonical(name, existing: allTags)
+        update(id) { $0.tag = canonical }
+    }
+
     // MARK: Changing
 
     /// Adds one task per non-empty line at the top, keeping the pasted order.
@@ -63,7 +121,7 @@ public final class TaskStore {
         for line in TaskParser.splitLines(input) {
             let parsed = TaskParser.parse(line, existingTags: known)
             guard !parsed.text.isEmpty else { continue }
-            let tag = parsed.tag ?? defaultTag
+            let tag = parsed.tag ?? defaultTag.map { Tags.canonical($0, existing: known) }
             if let tag, !known.contains(tag) { known.append(tag) }
             new.append(TaskItem(text: parsed.text, tag: tag, createdAt: now()))
         }
@@ -120,9 +178,11 @@ public final class TaskStore {
 
     public func restore(_ removed: Removed) {
         guard !removed.isEmpty else { return }
+        let known = allTags
         let hasPin = tasks.contains { $0.isPinned }
         for (index, var task) in removed where !tasks.contains(where: { $0.id == task.id }) {
             if hasPin { task.isPinned = false }
+            task.tag = task.tag.map { Tags.canonical($0, existing: known) }
             tasks.insert(task, at: min(index, tasks.count))
         }
         changed()
@@ -170,7 +230,7 @@ public final class TaskStore {
         pending.cancel()
         pendingSave = nil
         do {
-            try write(Document(tasks: tasks), to: fileURL)
+            try write(Document(tasks: tasks, tagStyles: tagStyles), to: fileURL)
             if saveError != nil { saveError = nil }
         } catch {
             saveError = "Couldn't save: \(error.localizedDescription)"
@@ -203,7 +263,9 @@ public final class TaskStore {
     private func load() {
         guard FileManager.default.fileExists(atPath: fileURL.path) else { return }
         do {
-            tasks = try Self.decoder.decode(Document.self, from: Data(contentsOf: fileURL)).tasks
+            let document = try Self.decoder.decode(Document.self, from: Data(contentsOf: fileURL))
+            tasks = document.tasks
+            tagStyles = document.tagStyles ?? [:]
         } catch {
             // Never overwrite a file we couldn't read: set it aside and start fresh.
             let backup = fileURL.deletingLastPathComponent()

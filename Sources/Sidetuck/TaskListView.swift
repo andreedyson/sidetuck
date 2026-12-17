@@ -199,12 +199,14 @@ private struct TaskRow: View {
         }
         .contentShape(.rect)
         .onHover { hovering = $0 }
-        .onTapGesture(count: 2) { if !task.isDone { beginEdit() } }
+        .onTapGesture(count: 2) { if !isEditing { beginEdit() } }
         .contextMenu {
             if !task.isDone {
                 Button(task.isPinned ? "Remove Focus" : "Focus Next") { model.togglePin(task) }
-                Button("Edit") { beginEdit() }
             }
+            Button("Edit") { beginEdit() }
+            Menu("Tag") { tagOptions }
+            Divider()
             Button("Delete") { model.delete(task) }
         }
     }
@@ -257,8 +259,12 @@ private struct TaskRow: View {
     private var meta: some View {
         HStack(spacing: 5) {
             if let tag = task.tag {
-                Circle().fill(Color.tag(tag)).frame(width: 6, height: 6)
-                Text(tag).lineLimit(1).opacity(0.62)
+                Circle().fill(model.tagColor(tag)).frame(width: 6, height: 6)
+                Menu(tag) { tagOptions }
+                    .menuStyle(.borderlessButton).menuIndicator(.hidden)
+                    .controlSize(.small).opacity(hovering ? 1 : 0.72)
+                    .lineLimit(1)
+                    .help("Change tag · #\(tag)")
             }
             if task.isPinned {
                 Text("FOCUS NEXT").font(.system(size: 9.5, weight: .bold)).tracking(0.3)
@@ -278,10 +284,35 @@ private struct TaskRow: View {
             if !task.isDone {
                 IconButton(symbol: task.isPinned ? "pin.slash" : "pin", help: task.isPinned ? "Remove focus" : "Focus next",
                            size: 22, glyph: 11) { model.togglePin(task) }
-                IconButton(symbol: "pencil", help: "Edit", size: 22, glyph: 11) { beginEdit() }
             }
+            if task.tag == nil {
+                Menu {
+                    tagOptions
+                } label: {
+                    Image(systemName: "tag").font(.system(size: 11)).frame(width: 22, height: 22)
+                }
+                .menuStyle(.borderlessButton).menuIndicator(.hidden).controlSize(.small).frame(width: 22)
+                .help("Add tag").accessibilityLabel("Add tag")
+            }
+            IconButton(symbol: "pencil", help: "Edit", size: 22, glyph: 11) { beginEdit() }
             IconButton(symbol: "trash", help: "Delete", size: 22, glyph: 11) { model.delete(task) }
         }
+    }
+
+    @ViewBuilder private var tagOptions: some View {
+        if let current = task.tag {
+            Button("Remove Tag") { model.assignTag(nil, to: task.id) }
+            Button("Edit #\(current)…") { model.editTag(current) }
+            Divider()
+        }
+        ForEach(model.store.allTags, id: \.self) { tag in
+            Button { model.assignTag(tag, to: task.id) } label: {
+                if tag == task.tag { Label(tag, systemImage: "checkmark") } else { Text(tag) }
+            }
+        }
+        Divider()
+        Button("New Tag…") { model.editTag(for: task.id) }
+        Button("Manage Tags…") { model.manageTags() }
     }
 
     private func beginEdit() { model.editingID = task.id }

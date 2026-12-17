@@ -56,7 +56,7 @@ Most to-do apps ask you to switch windows, sign into a cloud workspace, or run a
 
 ## Make It Yours
 
-Open Settings from the gear icon at the bottom-right corner of the drawer (or the menu bar icon). Every change previews live with zero clutter:
+Open Settings from the gear icon at the bottom-right corner of the drawer (or the menu bar icon). Appearance changes preview live. Select **Manage Tags** to organize your filters.
 
 <p align="center">
   <img src="docs/customize.png" alt="Sidetuck Settings pane in Dark Mode (Persimmon) and Light Mode (Emerald, Slim) showing accent colors, theme, left/right screen edge, drawer widths, and shortcut recorder" width="90%" />
@@ -70,7 +70,15 @@ Open Settings from the gear icon at the bottom-right corner of the drawer (or th
 | **Width** | **Slim** (`300 pt`), **Normal** (`340 pt`), or **Wide** (`400 pt`) |
 | **Edge Tab** | Show/hide the floating edge tab, toggle **Hover tab to peek** |
 | **Shortcut** | Built-in live shortcut recorder — click and press any `⌃` or `⌥` combo |
+| **Manage Tags** | Create or rename tags, choose from eight colors, and pin filters even when empty |
 | **Housekeeping** | Toggle **Clear completed after 24h** and **Launch at Login** |
+
+### Organize your tags
+
+- Click a task’s tag or hover over an untagged task and click the tag icon. Choose an existing tag, **New Tag**, or **Remove Tag**. Each task can have one tag.
+- Right-click a filter and choose **Edit Tag** to rename it or change its color. **Settings → Manage Tags** also lists tags with no open tasks.
+- Pin a tag to keep its filter visible. Select that filter before adding a task to apply the tag automatically.
+- **Delete Tag** removes the label from active and completed tasks after confirmation. Tasks stay in place. Archived records keep their original tags.
 
 ---
 
@@ -107,6 +115,7 @@ That compiles a release binary, generates the app icon, bundles `build/Sidetuck.
 | Pin icon in header | Keep drawer open while working side-by-side |
 | Type `#tag` anywhere in a task | Categorize it (filter pill appears automatically) |
 | Paste multi-line text / bullet list | Splits into one task per line |
+| Right-click a task → Tag | Assign, change, or remove its tag |
 | Double-click a task | Edit inline (adding `#newtag` updates its tag) |
 | Drag a task | Reorder smoothly |
 | Drag the edge tab up / down | Reposition along the screen edge |
@@ -119,7 +128,7 @@ That compiles a release binary, generates the app icon, bundles `build/Sidetuck.
 
 Everything is stored locally in `~/Library/Application Support/Sidetuck/`:
 
-- **`tasks.json`** — All active and recently completed tasks. Every change is saved automatically with atomic writes (debounced + flushed whenever you tuck the drawer or quit), so your tasks survive sleep, crashes, and restarts.
+- **`tasks.json`** — Active and recently completed tasks, saved tag colors, and pinned filters. Sidetuck saves changes automatically with atomic writes and flushes pending changes when you tuck the drawer or quit.
 - **`archive.json`** — When **Clear completed after 24h** is enabled (on by default), finished tasks older than 24 hours are moved here instead of being deleted. Turn the toggle off in Settings to keep completed tasks in the drawer indefinitely.
 - **Preferences** — Stored in standard macOS `UserDefaults`.
 

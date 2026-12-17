@@ -17,11 +17,15 @@ struct DrawerView: View {
                     Divider().opacity(0.6)
                     TaskListView(model: model)
                 }
-                .opacity(model.showSettings ? 0 : 1)
-                .allowsHitTesting(!model.showSettings)
-                .accessibilityHidden(model.showSettings)
+                .opacity(model.showingTasks ? 1 : 0)
+                .allowsHitTesting(model.showingTasks)
+                .accessibilityHidden(!model.showingTasks)
 
-                if model.showSettings {
+                if let editor = model.tagEditor {
+                    TagEditorPane(model: model, editor: editor).id(editor.id).transition(.opacity)
+                } else if model.showTags {
+                    TagsPane(model: model).transition(.opacity)
+                } else if model.showSettings {
                     SettingsPane(model: model)
                         .transition(.opacity)
                 }
@@ -103,8 +107,8 @@ struct DrawerView: View {
                     .compactMap { $0 }.joined(separator: "  ·  "))
             }
             Spacer(minLength: 0)
-            IconButton(symbol: "gearshape", help: "Settings", isOn: model.showSettings, size: 24, glyph: 12) {
-                if model.showSettings { model.closeSettings() } else { model.openSettings() }
+            IconButton(symbol: "gearshape", help: "Settings", isOn: !model.showingTasks, size: 24, glyph: 12) {
+                if model.showingTasks { model.openSettings() } else { model.closeSettings() }
             }
         }
         .font(.system(size: 11))
@@ -142,7 +146,12 @@ private struct FilterBar: View {
             ScrollView(.horizontal) {
                 HStack(spacing: 3) {
                     pill(nil)
-                    ForEach(model.filterTags, id: \.self) { pill($0) }
+                    ForEach(model.filterTags, id: \.self) { tag in
+                        pill(tag).contextMenu {
+                            Button("Edit Tag…") { model.editTag(tag) }
+                            Button("Manage Tags…") { model.manageTags() }
+                        }
+                    }
                 }
                 .padding(.horizontal, 12)
             }
@@ -160,6 +169,7 @@ private struct FilterBar: View {
             withAnimation(.easeOut(duration: 0.16)) { model.filter = tag }
         } label: {
             HStack(spacing: 4) {
+                if let tag { Circle().fill(model.tagColor(tag)).frame(width: 6, height: 6) }
                 Text(tag ?? "All").fontWeight(selected ? .semibold : .medium)
                 if count > 0 { Text("\(count)").monospacedDigit().opacity(0.55) }
             }
@@ -207,7 +217,7 @@ private struct SettingsPane: View {
                         settingRow("Accent") {
                             HStack(spacing: 4) {
                                 ForEach(AccentTheme.allCases) { theme in
-                                    AccentDot(theme: theme, selected: settings.accent == theme) {
+                                    ColorDot(color: theme.color, label: theme.label, selected: settings.accent == theme) {
                                         settings.accent = theme
                                     }
                                 }
@@ -237,6 +247,10 @@ private struct SettingsPane: View {
                                 selection: Binding(get: { settings.drawerWidth }, set: { settings.drawerWidth = $0 })
                             )
                         }
+                    }
+
+                    groupBox {
+                        SettingsRow(title: "Manage Tags…", symbol: "tag") { model.manageTags() }
                     }
 
                     section("Behavior") {

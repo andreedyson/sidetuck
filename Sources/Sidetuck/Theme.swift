@@ -22,10 +22,16 @@ extension Color {
     }
 
     static let emerald = Color(hex: 0x10B981)
+}
 
-    static func tag(_ name: String) -> Color {
-        let palette: [UInt32] = [0x6366F1, 0xF59E0B, 0x10B981, 0x0EA5E9, 0xEC4899, 0x8B5CF6, 0xF97316, 0x84CC16]
-        return Color(hex: palette[Tags.colorIndex(name, count: palette.count)])
+enum TagPalette {
+    static let choices: [(name: String, hex: UInt32)] = [
+        ("Indigo", 0x6366F1), ("Amber", 0xF59E0B), ("Emerald", 0x10B981), ("Sky", 0x0EA5E9),
+        ("Rose", 0xEC4899), ("Violet", 0x8B5CF6), ("Orange", 0xF97316), ("Lime", 0x84CC16),
+    ]
+
+    static func defaultColor(_ name: String) -> UInt32 {
+        choices[Tags.colorIndex(name, count: choices.count)].hex
     }
 }
 
@@ -92,8 +98,9 @@ struct SegmentedChoice<Option: Identifiable & Hashable>: View {
     }
 }
 
-struct AccentDot: View {
-    let theme: AccentTheme
+struct ColorDot: View {
+    let color: Color
+    let label: String
     let selected: Bool
     let action: () -> Void
     @ViewState private var hovering = false
@@ -102,7 +109,7 @@ struct AccentDot: View {
         Button(action: action) {
             ZStack {
                 Circle()
-                    .fill(theme.color)
+                    .fill(color)
                     .frame(width: 14, height: 14)
                 if selected {
                     Circle()
@@ -117,8 +124,8 @@ struct AccentDot: View {
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
-        .help(theme.label)
-        .accessibilityLabel("\(theme.label) accent")
+        .help(label)
+        .accessibilityLabel(label)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

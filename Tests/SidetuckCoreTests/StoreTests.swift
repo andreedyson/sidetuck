@@ -146,4 +146,83 @@ import Testing
         store.toggleDone(store.tasks[1].id)
         #expect(store.markdown() == "# Sidetuck\n\n- [ ] C\n\n## work\n\n- [ ] A\n- [x] B\n")
     }
+
+    private let blue = TagStyle(color: 0x0EA5E9, isPinned: true)
+
+    @Test func savedTagSurvivesWithoutTasksAndKeepsItsSpelling() {
+        let store = makeStore()
+        #expect(store.saveTag(" #Weekend ", style: blue) == "Weekend")
+        store.flush()
+        let loaded = makeStore()
+        #expect(loaded.allTags == ["Weekend"])
+        #expect(loaded.tagStyles == ["Weekend": blue])
+        #expect(loaded.markdown() == "# Sidetuck\n")
+        loaded.add("Walk #weekend\nSwim", defaultTag: "WEEKEND")
+        #expect(loaded.tasks.map(\.tag) == ["Weekend", "Weekend"])
+    }
+
+    @Test func renameAndDeleteOnlyChangeTagMetadata() {
+        let store = makeStore()
+        let items = store.add("A #work\nB #Work\nC #other")
+        store.togglePin(items[0].id)
+        store.toggleDone(items[1].id)
+        var expected = store.tasks
+        store.saveTag("Work", replacing: "work", style: blue)
+        let orange = TagStyle(color: 0xF97316, isPinned: false)
+        #expect(store.saveTag("Studio", replacing: "Work", style: orange) == "Studio")
+        expected[0].tag = "Studio"
+        expected[1].tag = "Studio"
+        #expect(store.tasks == expected)
+        #expect(store.tagStyles == ["Studio": orange])
+        #expect(store.activeCount(tag: "Studio") == 1)
+        #expect(store.completed(tag: "Studio") == [expected[1]])
+        #expect(store.markdown().contains("## Studio"))
+        store.deleteTag("Studio")
+        expected[0].tag = nil
+        expected[1].tag = nil
+        store.flush()
+        let loaded = makeStore()
+        #expect(loaded.tasks == expected)
+        #expect(loaded.allTags == ["other"])
+        #expect(loaded.tagStyles.isEmpty)
+    }
+
+    @Test func invalidAndDuplicateNamesAreRejectedWithoutMerging() {
+        let store = makeStore()
+        let tasks = store.add("A #work\nB #other")
+        store.saveTag("Weekend", style: blue)
+        for name in ["", "#", "##home", "111", "two words", "bad!", "OTHER", "#weekend"] {
+            #expect(store.saveTag(name, replacing: "work", style: blue) == nil)
+        }
+        #expect(store.tasks == tasks)
+        #expect(store.tagStyles == ["Weekend": blue])
+        #expect(store.saveTag("#Été_2-b", replacing: "work", style: blue) == "Été_2-b")
+    }
+
+    @Test func reassignOrClearOneCompletedTask() {
+        let store = makeStore()
+        let tasks = store.add("A #work\nB #work\nC #Home")
+        store.toggleDone(tasks[1].id)
+        store.setTag("home", for: tasks[1].id)
+        #expect(store.tasks.map(\.tag) == ["work", "Home", "Home"])
+        store.setTag(nil, for: tasks[1].id)
+        #expect(store.tasks.map(\.tag) == ["work", nil, "Home"])
+        #expect(store.tasks[1].isDone)
+    }
+
+    @Test func readsOriginalDocumentWithoutTagStyles() throws {
+        let store = makeStore()
+        let tasks = store.add("A #work")
+        store.flush()
+        let file = dir.appending(path: "tasks.json")
+        var json = try #require(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
+        json.removeValue(forKey: "tagStyles")
+        try JSONSerialization.data(withJSONObject: json).write(to: file)
+        let loaded = makeStore()
+        #expect(loaded.tasks == tasks)
+        #expect(loaded.tagStyles.isEmpty)
+        loaded.saveTag("Office", replacing: "work", style: blue)
+        loaded.flush()
+        #expect(makeStore().tasks.first?.tag == "Office")
+    }
 }
