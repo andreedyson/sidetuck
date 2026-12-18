@@ -27,12 +27,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         drawer.onVisibilityChange = { [weak self] open in self?.handle.setHidden(open) }
         drawer.model.registerShortcut = { [hotKey] in hotKey!.register($0) }
+        drawer.model.onAmbientChange = { [weak self] in self?.updateAmbient() }
         handle.onOpen = { [weak self] peek in self?.drawer.open(peek: peek) }
-        store.onChange = { [weak self] in self?.updateCount() }
+        store.onChange = { [weak self] in self?.updateAmbient() }
+        settings.observeVisualChanges { [weak self] in self?.updateAmbient() }
 
         drawer.model.activate(settings.shortcut)
         installMenus()
-        updateCount()
+        updateAmbient()
         handle.show()
         if settings.autoArchive { store.archiveCompleted() }
 
@@ -52,9 +54,47 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationWillTerminate(_ notification: Notification) { store?.flush() }
 
-    private func updateCount() {
-        handle.setCount(store.activeCount)
-        statusItem?.button?.toolTip = "Sidetuck: \(store.activeCount) left"
+    private func updateAmbient() {
+        let model = drawer.model
+        let focus = store.tasks.first { !$0.isDone && $0.isPinned }
+        let timerLabel = model.focusTimerLabel
+        handle.updateAmbient(
+            count: store.activeCount,
+            focusTitle: focus?.text,
+            timerProgress: model.focusTimerProgress,
+            timerLabel: timerLabel
+        )
+        updateStatusItem(focusTitle: focus?.text, timerLabel: timerLabel)
+    }
+
+    private func updateStatusItem(focusTitle: String?, timerLabel: String?) {
+        guard let button = statusItem?.button else { return }
+        if settings.showFocusInMenuBar, let focusTitle {
+            let maxChars = 24
+            let compact = focusTitle.count > maxChars ? String(focusTitle.prefix(maxChars - 1)) + "…" : focusTitle
+            let suffix = timerLabel.map { " \($0) · \(compact)" } ?? " \(compact)"
+            statusItem.length = NSStatusItem.variableLength
+            button.imagePosition = .imageLeading
+            button.attributedTitle = NSAttributedString(
+                string: suffix,
+                attributes: [.font: NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .medium)]
+            )
+        } else if let timerLabel {
+            statusItem.length = NSStatusItem.variableLength
+            button.imagePosition = .imageLeading
+            button.attributedTitle = NSAttributedString(
+                string: " \(timerLabel)",
+                attributes: [.font: NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .medium)]
+            )
+        } else {
+            statusItem.length = NSStatusItem.squareLength
+            button.imagePosition = .imageOnly
+            button.title = ""
+        }
+        var tip = "Sidetuck: \(store.activeCount) left"
+        if let focusTitle { tip += "\nFocus: \(focusTitle)" }
+        if let timerLabel { tip += " (\(timerLabel))" }
+        button.toolTip = tip
     }
 
     private func installMenus() {
@@ -72,14 +112,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
         let shortcut = drawer.model.activeShortcut.map { "  (\($0.label))" } ?? ""
-        for (title, action) in [("Open Sidetuck" + shortcut, #selector(openDrawer)), ("Settings…", #selector(openSettings))] {
-            menu.addItem(withTitle: title, action: action, keyEquivalent: "").target = self
+        menu.addItem(withTitle: "Open Sidetuck" + shortcut, action: #selector(openDrawer), keyEquivalent: "").target = self
+        if !store.doneToday().isEmpty {
+            menu.addItem(withTitle: "Copy Done Today", action: #selector(copyDoneToday), keyEquivalent: "").target = self
         }
+        menu.addItem(withTitle: "Settings…", action: #selector(openSettings), keyEquivalent: "").target = self
         menu.addItem(.separator())
         menu.addItem(withTitle: "Quit Sidetuck", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
     }
 
     @objc private func openDrawer() { drawer.open() }
+    @objc private func copyDoneToday() { drawer.model.copyDoneToday() }
     @objc private func openSettings() {
         drawer.open()
         DispatchQueue.main.async { [drawer] in drawer?.model.openSettings() }

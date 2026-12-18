@@ -1,3 +1,4 @@
+import AppKit
 import SidetuckCore
 import SwiftUI
 
@@ -44,6 +45,10 @@ struct TaskListView: View {
             }
             .mask { edgeFade }
             .onChange(of: model.scrollToTop) { withAnimation(DrawerModel.spring) { proxy.scrollTo("top", anchor: .top) } }
+            .onChange(of: model.selectedTaskID) { _, id in
+                guard let id else { return }
+                withAnimation(.easeOut(duration: 0.16)) { proxy.scrollTo(id, anchor: .center) }
+            }
             .onChange(of: isDragActive) { _, active in if !active { withAnimation(DrawerModel.spring) { drag = nil } } }
             .onChange(of: model.filter) { proxy.scrollTo("top", anchor: .top) }
         }
@@ -67,12 +72,12 @@ struct TaskListView: View {
                 TaskRow(model: model, task: focus).id(focus.id).transition(.opacity)
                     .padding(.bottom, 4)
             }
-            if active.isEmpty, model.focusTask == nil, done.isEmpty {
+            if active.isEmpty, model.focusTask == nil {
                 empty
             } else if !active.isEmpty {
                 sectionLabel("Today", count: active.count)
                 ForEach(active) { task in
-                    row(task, among: active)
+                    row(task, among: active).id(task.id)
                 }
             }
             if !done.isEmpty {
@@ -133,13 +138,28 @@ struct TaskListView: View {
     }
 
     private var empty: some View {
-        VStack(spacing: 10) {
-            Image(systemName: "checkmark.circle").font(.system(size: 30, weight: .light)).foregroundStyle(Color.emerald.opacity(0.8))
+        let doneToday = model.doneTodayCount
+        return VStack(spacing: 10) {
+            Image(systemName: "checkmark.circle.fill")
+                .font(.system(size: 30, weight: .light))
+                .foregroundStyle(Color.emerald.opacity(doneToday > 0 ? 0.92 : 0.78))
             Text("All clear").font(.system(size: 13.5, weight: .semibold))
-            Text("Type above to add a task,\nor paste a whole list.")
-                .font(.system(size: 12)).multilineTextAlignment(.center).opacity(0.55)
+            if doneToday > 0 {
+                Text("\(doneToday) done today")
+                    .font(.system(size: 12)).opacity(0.6)
+                Button("Copy Done Today") { model.copyDoneToday() }
+                    .buttonStyle(.plain)
+                    .font(.system(size: 11.5, weight: .medium))
+                    .foregroundStyle(.primary.opacity(0.8))
+                    .padding(.horizontal, 10).padding(.vertical, 4.5)
+                    .background(.primary.opacity(0.08), in: .capsule)
+                    .contentShape(.capsule)
+            } else {
+                Text("Type above to add a task,\nor paste a whole list.")
+                    .font(.system(size: 12)).multilineTextAlignment(.center).opacity(0.55)
+            }
         }
-        .frame(maxWidth: .infinity).padding(.vertical, 56)
+        .frame(maxWidth: .infinity).padding(.vertical, model.completedTasks.isEmpty ? 56 : 28)
     }
 
     private func sectionLabel(_ title: String, count: Int) -> some View {
@@ -196,6 +216,10 @@ struct TaskListView: View {
                 title
             }
             Spacer()
+            if model.doneTodayCount > 0 {
+                Button("Copy Today") { model.copyDoneToday() }
+                    .help("Copy tasks finished today as Markdown")
+            }
             Button("Clear Done") { model.clearCompleted() }
         }
         .buttonStyle(.plain)
@@ -212,12 +236,18 @@ private struct TaskRow: View {
 
     @ViewState private var hovering = false
     @ViewState private var draft = ""
+    @ViewState private var tagSuggestions: [String] = []
+    @ViewState private var tagSuggestionIndex = 0
+    @ViewState private var applyEditorTag: ((String) -> Void)?
     @Environment(\.colorScheme) private var scheme
     @Environment(\.sidetuckAccent) private var accent
 
     private var isEditing: Bool { model.editingID == task.id }
-    private var hasMeta: Bool { task.tag != nil || task.isPinned }
-    private var showsActions: Bool { hovering && !isEditing && !isDragging }
+    private var isSelected: Bool { model.selectedTaskID == task.id && !isEditing }
+    private var ageLabel: String? { task.ageLabel() }
+    private var parsedLinks: (displayText: String, links: [TaskLink]) { TaskParser.extractLinks(from: task.text) }
+    private var hasMeta: Bool { task.tag != nil || task.isPinned || ageLabel != nil }
+    private var showsActions: Bool { (hovering || isSelected) && !isEditing && !isDragging }
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
@@ -236,6 +266,12 @@ private struct TaskRow: View {
         }
         .padding(.horizontal, 10).padding(.top, 9).padding(.bottom, hasMeta ? 6 : 10)
         .background(background, in: .rect(cornerRadius: 10))
+        .overlay {
+            if isSelected {
+                RoundedRectangle(cornerRadius: 10)
+                    .strokeBorder(accent.color.opacity(0.55), lineWidth: 1.25)
+            }
+        }
         .background {
             // Opaque only while lifted, so the rows underneath don't show through.
             if isDragging {
@@ -245,6 +281,13 @@ private struct TaskRow: View {
         }
         .contentShape(.rect)
         .onHover { hovering = $0 }
+        .onChange(of: isEditing) { _, editing in
+            if editing {
+                draft = task.text
+                tagSuggestions = []
+                tagSuggestionIndex = 0
+            }
+        }
         .onTapGesture(count: 2) { if !isEditing { beginEdit() } }
         .contextMenu {
             if !task.isDone {
@@ -259,6 +302,7 @@ private struct TaskRow: View {
 
     private var background: Color {
         if task.isPinned { return accent.color.opacity(scheme == .dark ? 0.18 : 0.11) }
+        if isSelected { return accent.color.opacity(scheme == .dark ? 0.12 : 0.08) }
         return .primary.opacity(hovering || isEditing ? 0.055 : 0)
     }
 
@@ -278,19 +322,63 @@ private struct TaskRow: View {
     }
 
     private var title: some View {
-        Text(task.text)
-            .font(.system(size: 13.5))
-            .lineSpacing(2)
-            .strikethrough(task.isDone)
-            .opacity(task.isDone ? 0.45 : 1)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.top, 0.5)
+        let extracted = parsedLinks
+        return VStack(alignment: .leading, spacing: 4) {
+            if !extracted.displayText.isEmpty {
+                Text(extracted.displayText)
+                    .font(.system(size: 13.5))
+                    .lineSpacing(2)
+                    .strikethrough(task.isDone)
+                    .opacity(task.isDone ? 0.45 : 1)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, 0.5)
+            }
+            if !extracted.links.isEmpty {
+                HStack(spacing: 5) {
+                    ForEach(extracted.links, id: \.self) { link in
+                        Button { NSWorkspace.shared.open(link.url) } label: {
+                            HStack(spacing: 3) {
+                                Text(link.label).lineLimit(1)
+                                Image(systemName: "arrow.up.right").font(.system(size: 8.5, weight: .semibold))
+                            }
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundStyle(accent.badge(for: scheme))
+                            .padding(.horizontal, 6.5).padding(.vertical, 2)
+                            .background(accent.color.opacity(scheme == .dark ? 0.16 : 0.10), in: .capsule)
+                            .contentShape(.capsule)
+                        }
+                        .buttonStyle(.plain)
+                        .opacity(task.isDone ? 0.5 : 1)
+                        .help(link.url.absoluteString)
+                    }
+                }
+                .padding(.top, extracted.displayText.isEmpty ? 1 : 0)
+            }
+        }
     }
 
     private var editor: some View {
-        TaskEditorField(text: $draft, onCommit: commit)
+        VStack(alignment: .leading, spacing: 5) {
+            TaskEditorField(
+                initialText: task.text,
+                text: $draft,
+                allTags: model.store.allTags,
+                suggestions: $tagSuggestions,
+                suggestionIndex: $tagSuggestionIndex,
+                applyTag: $applyEditorTag,
+                onCommit: commit
+            )
             .padding(.top, 0.5)
+            if !tagSuggestions.isEmpty {
+                TagSuggestionBar(
+                    tags: tagSuggestions,
+                    highlighted: tagSuggestionIndex,
+                    colorForTag: model.tagColor
+                ) { applyEditorTag?($0) }
+                .transition(.opacity)
+            }
+        }
     }
 
     private var meta: some View {
@@ -307,6 +395,14 @@ private struct TaskRow: View {
                 Text("FOCUS NEXT").font(.system(size: 9.5, weight: .bold)).tracking(0.3)
                     .foregroundStyle(accent.badge(for: scheme))
                     .padding(.leading, task.tag == nil ? 0 : 4).fixedSize()
+                focusTimerControl
+            }
+            if let age = ageLabel {
+                Text(age)
+                    .font(.system(size: 10, weight: .medium).monospacedDigit())
+                    .foregroundStyle(.primary.opacity(0.42))
+                    .padding(.leading, (task.tag != nil || task.isPinned) ? 2 : 0)
+                    .help("Open for \(age)")
             }
             Spacer(minLength: 4)
             // Always laid out, so hovering never shifts the row.
@@ -314,6 +410,53 @@ private struct TaskRow: View {
         }
         .font(.system(size: 11))
         .frame(height: 20)
+    }
+
+    @ViewBuilder private var focusTimerControl: some View {
+        if let label = model.focusTimerLabel {
+            HStack(spacing: 3) {
+                Button { model.toggleFocusTimerPause() } label: {
+                    HStack(spacing: 3) {
+                        Image(systemName: model.focusTimerPaused ? "play.fill" : "pause.fill")
+                            .font(.system(size: 7.5, weight: .bold))
+                        Text(label).font(.system(size: 10, weight: .semibold).monospacedDigit())
+                    }
+                    .foregroundStyle(accent.badge(for: scheme))
+                    .padding(.horizontal, 6).padding(.vertical, 2)
+                    .background(accent.color.opacity(scheme == .dark ? 0.22 : 0.14), in: .capsule)
+                    .contentShape(.capsule)
+                }
+                .buttonStyle(.plain)
+                .help(model.focusTimerPaused ? "Resume timer" : "Pause timer")
+
+                Button { model.stopFocusTimer() } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 8, weight: .bold))
+                        .foregroundStyle(.primary.opacity(0.5))
+                        .frame(width: 16, height: 16)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .help("Stop timer")
+            }
+            .padding(.leading, 3)
+        } else {
+            Menu {
+                Button("15 min") { model.startFocusTimer(minutes: 15) }
+                Button("25 min") { model.startFocusTimer(minutes: 25) }
+                Button("50 min") { model.startFocusTimer(minutes: 50) }
+            } label: {
+                Image(systemName: "timer")
+                    .font(.system(size: 10.5, weight: .medium))
+                    .foregroundStyle(accent.badge(for: scheme).opacity(hovering ? 1 : 0.72))
+                    .frame(width: 18, height: 18)
+                    .contentShape(.rect)
+            }
+            .menuStyle(.borderlessButton).menuIndicator(.hidden).controlSize(.small)
+            .frame(width: 18)
+            .help("Start focus timer")
+            .padding(.leading, 2)
+        }
     }
 
     private var actions: some View {

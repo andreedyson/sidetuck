@@ -225,4 +225,32 @@ import Testing
         loaded.flush()
         #expect(makeStore().tasks.first?.tag == "Office")
     }
+
+    @Test func doneTodayAndStandupMarkdown() {
+        let store = makeStore()
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(secondsFromGMT: 0)!
+        let tasks = store.add("Yesterday task #work\nToday one #work\nToday two")
+        store.toggleDone(tasks[0].id)
+        clock = clock.addingTimeInterval(25 * 3600) // next day
+        store.toggleDone(tasks[1].id)
+        clock = clock.addingTimeInterval(60)
+        store.toggleDone(tasks[2].id)
+
+        let today = store.doneToday(calendar: cal)
+        #expect(today.map(\.text) == ["Today two", "Today one"])
+        #expect(store.doneTodayMarkdown(calendar: cal) == "- [x] Today one (#work)\n- [x] Today two")
+        #expect(store.doneTodayMarkdown(tag: "work", calendar: cal) == "- [x] Today one")
+    }
+
+    @Test func ageLabelOnlyShowsForCarryOverOpenTasks() {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(secondsFromGMT: 0)!
+        let created = Date(timeIntervalSince1970: 1_800_000_000)
+        let open = TaskItem(text: "Old task", createdAt: created)
+        #expect(open.ageLabel(relativeTo: created.addingTimeInterval(3600), calendar: cal) == nil)
+        #expect(open.ageLabel(relativeTo: created.addingTimeInterval(2 * 86_400), calendar: cal) == "2d")
+        let done = TaskItem(text: "Finished", createdAt: created, completedAt: created.addingTimeInterval(2 * 86_400))
+        #expect(done.ageLabel(relativeTo: created.addingTimeInterval(2 * 86_400), calendar: cal) == nil)
+    }
 }

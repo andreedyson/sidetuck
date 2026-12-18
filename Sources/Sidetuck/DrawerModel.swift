@@ -18,6 +18,7 @@ final class DrawerModel {
 
     var filter: String? // nil is All
     var editingID: UUID?
+    var selectedTaskID: UUID?
     var showAllCompleted = false
     var showSettings = false
     var showTags = false
@@ -30,6 +31,12 @@ final class DrawerModel {
     var showingTasks: Bool { !showSettings && !showTags && tagEditor == nil }
     var quickAddFocused = false
     var quickAddEmpty = true
+    var quickAddTagSuggestions: [String] = []
+    var quickAddSuggestionIndex = 0
+    /// Focus timer for the pinned Focus Next task.
+    var focusTimerDuration: TimeInterval = 25 * 60
+    var focusTimerRemaining: TimeInterval?
+    var focusTimerPaused = false
     /// nil when the saved shortcut couldn't be registered.
     var activeShortcut: Shortcut?
     var isRecordingShortcut = false
@@ -41,9 +48,13 @@ final class DrawerModel {
 
     @ObservationIgnored var onTuck: () -> Void = {}
     @ObservationIgnored var onExport: () -> Void = {}
+    @ObservationIgnored var onAmbientChange: () -> Void = {}
     /// Registers a shortcut, or turns it off with nil. Returns false when another app holds it.
     @ObservationIgnored var registerShortcut: (Shortcut?) -> Bool = { _ in false }
     @ObservationIgnored weak var quickAddField: NSTextField?
+    @ObservationIgnored var applyQuickAddTag: ((String) -> Void)?
+    @ObservationIgnored private var lastUndo: (() -> Void)?
+    @ObservationIgnored private var focusTimer: Timer?
 
     init(store: TaskStore, settings: AppSettings) {
         self.store = store
@@ -60,6 +71,29 @@ final class DrawerModel {
     var focusTask: TaskItem? { visibleActive.first(where: \.isPinned) }
     var activeTasks: [TaskItem] { visibleActive.filter { !$0.isPinned } }
     var completedTasks: [TaskItem] { store.completed(tag: filter).filter { !settling.contains($0.id) } }
+    var navigableTasks: [TaskItem] { (focusTask.map { [$0] } ?? []) + activeTasks }
+
+    var doneTodayCount: Int { store.doneToday(tag: filter).count }
+
+    /// `0...1` progress of tasks finished today vs total open + finished today in the current filter.
+    var todayProgress: Double? {
+        let done = doneTodayCount
+        let open = store.activeCount(tag: filter)
+        let total = done + open
+        guard total > 0, done > 0 else { return nil }
+        return Double(done) / Double(total)
+    }
+
+    var focusTimerProgress: Double? {
+        guard let remaining = focusTimerRemaining, focusTimerDuration > 0 else { return nil }
+        return min(max(remaining / focusTimerDuration, 0), 1)
+    }
+
+    var focusTimerLabel: String? {
+        guard let remaining = focusTimerRemaining else { return nil }
+        let total = max(0, Int(ceil(remaining)))
+        return String(format: "%d:%02d", total / 60, total % 60)
+    }
 
     /// Pinned filters stay available even with no open tasks.
     var filterTags: [String] {
@@ -156,6 +190,10 @@ final class DrawerModel {
             }
             return
         }
+        if task.isPinned { stopFocusTimer() }
+        let wasLastOpen = store.activeCount == 1
+        playCompletionSound(allClear: wasLastOpen)
+        if selectedTaskID == task.id { advanceSelectionAfterRemoving(task.id) }
         animate(.spring(response: 0.28, dampingFraction: 0.6)) {
             settling.insert(task.id)
             store.toggleDone(task.id)
@@ -169,6 +207,7 @@ final class DrawerModel {
     }
 
     func togglePin(_ task: TaskItem) {
+        if task.isPinned { stopFocusTimer() }
         animate {
             store.togglePin(task.id)
             if !task.isPinned { scrollToTop += 1 }
@@ -176,6 +215,8 @@ final class DrawerModel {
     }
 
     func delete(_ task: TaskItem) {
+        if task.isPinned { stopFocusTimer() }
+        if selectedTaskID == task.id { advanceSelectionAfterRemoving(task.id) }
         animate {
             let removed = store.delete(task.id)
             show("Task deleted") { [store] in store.restore(removed) }
@@ -210,7 +251,189 @@ final class DrawerModel {
         else if isRecordingShortcut { stopRecording() }
         else if showSettings { closeSettings() }
         else if editingID != nil { cancelEdit() }
+        else if !quickAddTagSuggestions.isEmpty { clearQuickAddSuggestions() }
+        else if selectedTaskID != nil { selectedTaskID = nil; focusQuickAdd() }
         else { onTuck() }
+    }
+
+    // MARK: Keyboard Navigation & Filters
+
+    /// Selects a filter pill by 1-based index (`0` or `1` = All, `2` = first tag, etc.).
+    func selectFilter(slot: Int) {
+        guard showingTasks, editingID == nil else { return }
+        let tags = filterTags
+        let target: String?
+        if slot <= 1 {
+            target = nil
+        } else if slot - 2 < tags.count {
+            target = tags[slot - 2]
+        } else {
+            return
+        }
+        withAnimation(.easeOut(duration: 0.16)) {
+            filter = target
+            selectedTaskID = nil
+        }
+    }
+
+    func moveSelection(delta: Int) {
+        guard showingTasks, editingID == nil else { return }
+        let items = navigableTasks
+        guard !items.isEmpty else { return }
+        if let current = selectedTaskID, let idx = items.firstIndex(where: { $0.id == current }) {
+            let next = idx + delta
+            if next < 0 {
+                selectedTaskID = nil
+                focusQuickAdd()
+            } else if next < items.count {
+                selectedTaskID = items[next].id
+            }
+        } else if delta > 0 {
+            selectedTaskID = items.first?.id
+            quickAddField?.window?.makeFirstResponder(nil)
+        } else if delta < 0 {
+            selectedTaskID = items.last?.id
+            quickAddField?.window?.makeFirstResponder(nil)
+        }
+    }
+
+    func handleListKey(_ event: NSEvent) -> Bool {
+        guard showingTasks, editingID == nil else { return false }
+        let mods = event.modifierFlags.intersection([.command, .option, .control, .shift])
+        let chars = event.charactersIgnoringModifiers?.lowercased()
+
+        // Arrow keys work when a task is selected (Quick Add handles Down when focused).
+        if event.keyCode == 125, mods.isEmpty { moveSelection(delta: 1); return true }
+        if event.keyCode == 126, mods.isEmpty { moveSelection(delta: -1); return true }
+
+        guard let id = selectedTaskID, let task = navigableTasks.first(where: { $0.id == id }) else {
+            return false
+        }
+        switch (event.keyCode, mods, chars) {
+        case (49, [], _): // Space
+            toggleDone(task)
+            return true
+        case (36, [], _), (76, [], _), (_, [], "e"): // Return / Enter / E
+            editingID = task.id
+            return true
+        case (_, [], "p"): // Pin / Focus Next
+            togglePin(task)
+            return true
+        case (51, [], _), (51, .command, _), (117, [], _): // Backspace / Cmd+Backspace / Forward Delete
+            delete(task)
+            return true
+        default:
+            return false
+        }
+    }
+
+    private func advanceSelectionAfterRemoving(_ id: UUID) {
+        let items = navigableTasks
+        guard let idx = items.firstIndex(where: { $0.id == id }) else {
+            selectedTaskID = nil
+            return
+        }
+        if idx + 1 < items.count {
+            selectedTaskID = items[idx + 1].id
+        } else if idx > 0 {
+            selectedTaskID = items[idx - 1].id
+        } else {
+            selectedTaskID = nil
+            focusQuickAdd()
+        }
+    }
+
+    // MARK: Focus Timer
+
+    func startFocusTimer(minutes: Int = 25) {
+        guard focusTask != nil else { return }
+        focusTimer?.invalidate()
+        focusTimerDuration = TimeInterval(minutes * 60)
+        focusTimerRemaining = focusTimerDuration
+        focusTimerPaused = false
+        scheduleFocusTick()
+        onAmbientChange()
+    }
+
+    func toggleFocusTimerPause() {
+        guard focusTimerRemaining != nil else { return }
+        focusTimerPaused.toggle()
+        if focusTimerPaused {
+            focusTimer?.invalidate()
+            focusTimer = nil
+        } else {
+            scheduleFocusTick()
+        }
+        onAmbientChange()
+    }
+
+    func stopFocusTimer() {
+        guard focusTimerRemaining != nil || focusTimer != nil else { return }
+        focusTimer?.invalidate()
+        focusTimer = nil
+        focusTimerRemaining = nil
+        focusTimerPaused = false
+        onAmbientChange()
+    }
+
+    private func scheduleFocusTick() {
+        focusTimer?.invalidate()
+        focusTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            guard let self, let remaining = self.focusTimerRemaining, !self.focusTimerPaused else { return }
+            if remaining <= 1 {
+                self.stopFocusTimer()
+                self.playCompletionSound(allClear: true)
+                self.show("Focus session complete")
+            } else {
+                self.focusTimerRemaining = remaining - 1
+                self.onAmbientChange()
+            }
+        }
+    }
+
+    // MARK: Tag Autocomplete
+
+    func updateQuickAddSuggestions(for text: String, cursorUTF16: Int) {
+        guard let match = TaskParser.activeTagPrefix(in: text, cursorUTF16: cursorUTF16) else {
+            clearQuickAddSuggestions()
+            return
+        }
+        let matches = TaskParser.matchingTags(prefix: match.query, from: store.allTags)
+        quickAddTagSuggestions = Array(matches.prefix(6))
+        if quickAddSuggestionIndex >= quickAddTagSuggestions.count {
+            quickAddSuggestionIndex = 0
+        }
+    }
+
+    func clearQuickAddSuggestions() {
+        if !quickAddTagSuggestions.isEmpty {
+            quickAddTagSuggestions = []
+            quickAddSuggestionIndex = 0
+        }
+    }
+
+    func moveQuickAddSuggestion(delta: Int) {
+        guard !quickAddTagSuggestions.isEmpty else { return }
+        let count = quickAddTagSuggestions.count
+        quickAddSuggestionIndex = (quickAddSuggestionIndex + delta + count) % count
+    }
+
+    func acceptQuickAddSuggestion(_ tag: String? = nil) -> Bool {
+        guard !quickAddTagSuggestions.isEmpty else { return false }
+        let chosen = tag ?? quickAddTagSuggestions[min(quickAddSuggestionIndex, quickAddTagSuggestions.count - 1)]
+        clearQuickAddSuggestions()
+        applyQuickAddTag?(chosen)
+        return true
+    }
+
+    // MARK: Sounds
+
+    private func playCompletionSound(allClear: Bool) {
+        guard settings.completionSounds else { return }
+        let name = NSSound.Name(allClear ? "Glass" : "Pop")
+        guard let sound = NSSound(named: name) else { return }
+        sound.volume = allClear ? 0.3 : 0.22
+        sound.play()
     }
 
     func openSettings() {
@@ -239,13 +462,15 @@ final class DrawerModel {
         showTags = false
         tagEditor = nil
         editingID = nil
+        selectedTaskID = nil
+        clearQuickAddSuggestions()
         toast = nil
     }
 
     func focusQuickAdd() {
         // Next turn, so a just-created or just-updated view tree is in the window.
         DispatchQueue.main.async { [weak self] in
-            guard self?.showingTasks == true, self?.editingID == nil,
+            guard self?.showingTasks == true, self?.editingID == nil, self?.selectedTaskID == nil,
                   let field = self?.quickAddField, let window = field.window,
                   field.currentEditor() == nil else { return }
             window.makeFirstResponder(field)
@@ -262,7 +487,24 @@ final class DrawerModel {
         focusQuickAdd()
     }
 
+    func copyDoneToday() {
+        let md = store.doneTodayMarkdown(tag: filter)
+        guard !md.isEmpty else {
+            show("No tasks completed today yet")
+            return
+        }
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(md, forType: .string)
+        animate {
+            showSettings = false
+            let count = store.doneToday(tag: filter).count
+            show("Copied \(count) done today")
+        }
+        focusQuickAdd()
+    }
+
     func show(_ message: String, undo: (() -> Void)? = nil) {
+        if let undo { lastUndo = undo }
         let new = Toast(message: message, undo: undo)
         animate { toast = new }
         DispatchQueue.main.asyncAfter(deadline: .now() + (undo == nil ? 2.5 : 6)) { [weak self] in
@@ -272,10 +514,24 @@ final class DrawerModel {
     }
 
     func undoToast() {
+        let action = toast?.undo ?? lastUndo
+        guard let action else { return }
+        lastUndo = nil
         animate {
-            toast?.undo?()
+            action()
             toast = nil
         }
+    }
+
+    @discardableResult
+    func undoLast() -> Bool {
+        guard let action = toast?.undo ?? lastUndo else { return false }
+        lastUndo = nil
+        animate {
+            action()
+            toast = nil
+        }
+        return true
     }
 
     func setAutoArchive(_ on: Bool) {

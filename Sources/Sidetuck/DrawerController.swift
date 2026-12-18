@@ -106,6 +106,9 @@ final class DrawerController: NSObject, NSWindowDelegate {
         panel.appearance = settings.appearance.nsAppearance
         panel.delegate = self
         panel.onEscape = { [weak self] in self?.model.escape() }
+        panel.onListKey = { [weak self] event in self?.model.handleListKey(event) ?? false }
+        panel.onFilterSlot = { [weak self] slot in self?.model.selectFilter(slot: slot) }
+        panel.onUndo = { [weak self] in self?.model.undoLast() ?? false }
         panel.onRecord = { [weak self] event in
             guard let model = self?.model, model.isRecordingShortcut else { return false }
             model.record(event)
@@ -198,6 +201,9 @@ final class DrawerController: NSObject, NSWindowDelegate {
 private final class DrawerPanel: NSPanel {
     var onEscape: (() -> Void)?
     var onUse: (() -> Void)?
+    var onListKey: ((NSEvent) -> Bool)?
+    var onFilterSlot: ((Int) -> Void)?
+    var onUndo: (() -> Bool)?
     /// Returns true when the key press was taken as the new shortcut.
     var onRecord: ((NSEvent) -> Bool)?
 
@@ -212,14 +218,29 @@ private final class DrawerPanel: NSPanel {
             onEscape?()
             return
         }
+        if event.type == .keyDown, !(firstResponder is NSTextView), onListKey?(event) == true {
+            return
+        }
         if event.type == .leftMouseDown || event.type == .keyDown { onUse?() }
         super.sendEvent(event)
     }
 
     /// A menu-less app has no Edit menu to provide these.
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
-        if onRecord?(event) == true || super.performKeyEquivalent(with: event) { return true }
+        if onRecord?(event) == true { return true }
         let flags = event.modifierFlags.intersection([.command, .shift, .option, .control])
+        if flags == .command, let ch = event.charactersIgnoringModifiers, let digit = Int(ch), (0...9).contains(digit) {
+            onFilterSlot?(digit)
+            return true
+        }
+        if flags == .command, event.charactersIgnoringModifiers?.lowercased() == "z" {
+            // Let an active text editor undo its own typing first; otherwise undo the last task delete/clear.
+            if let tv = firstResponder as? NSTextView, tv.undoManager?.canUndo == true {
+                return tv.tryToPerform(Selector(("undo:")), with: self)
+            }
+            if onUndo?() == true { return true }
+        }
+        if super.performKeyEquivalent(with: event) { return true }
         let action: Selector
         switch (flags, event.charactersIgnoringModifiers?.lowercased()) {
         case (.command, "v"): action = #selector(NSText.paste(_:))

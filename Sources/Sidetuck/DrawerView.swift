@@ -13,8 +13,17 @@ struct DrawerView: View {
                 VStack(spacing: 0) {
                     header
                     quickAdd
+                    if !model.quickAddTagSuggestions.isEmpty {
+                        TagSuggestionBar(
+                            tags: model.quickAddTagSuggestions,
+                            highlighted: model.quickAddSuggestionIndex,
+                            colorForTag: model.tagColor
+                        ) { _ = model.acceptQuickAddSuggestion($0) }
+                        .padding(.horizontal, 14).padding(.bottom, 9)
+                        .transition(.opacity)
+                    }
                     if !model.filterTags.isEmpty { FilterBar(model: model).transition(.opacity) }
-                    Divider().opacity(0.6)
+                    progressDivider
                     TaskListView(model: model)
                 }
                 .opacity(model.showingTasks ? 1 : 0)
@@ -55,12 +64,23 @@ struct DrawerView: View {
                 .padding(-3)
                 .accessibilityHidden(true)
             Text("Sidetuck").font(.system(size: 14, weight: .semibold))
-            Text("\(model.store.activeCount) left")
-                .font(.system(size: 11, weight: .semibold).monospacedDigit())
-                .foregroundStyle(.primary.opacity(0.75))
-                .contentTransition(.numericText())
-                .padding(.horizontal, 8).padding(.vertical, 2.5)
-                .background(.primary.opacity(0.08), in: .capsule)
+            let left = model.store.activeCount
+            let doneToday = model.doneTodayCount
+            HStack(spacing: 5) {
+                Text(left == 0 && doneToday > 0 ? "All clear" : "\(left) left")
+                    .foregroundStyle(left == 0 && doneToday > 0 ? Color.emerald : .primary.opacity(0.75))
+                if doneToday > 0 {
+                    Text("· \(doneToday) done")
+                        .foregroundStyle(.primary.opacity(0.48))
+                }
+            }
+            .font(.system(size: 11, weight: .semibold).monospacedDigit())
+            .contentTransition(.numericText())
+            .padding(.horizontal, 8).padding(.vertical, 2.5)
+            .background(
+                (left == 0 && doneToday > 0 ? Color.emerald.opacity(0.14) : Color.primary.opacity(0.08)),
+                in: .capsule
+            )
             Spacer(minLength: 0)
             IconButton(symbol: model.settings.keepOpen ? "pin.fill" : "pin",
                        help: model.settings.keepOpen ? "Unpin: tuck when clicking outside" : "Keep open while working",
@@ -95,6 +115,21 @@ struct DrawerView: View {
         }
         .animation(.easeOut(duration: 0.15), value: model.quickAddFocused)
         .padding(.horizontal, 14).padding(.bottom, 11)
+    }
+
+    private var progressDivider: some View {
+        ZStack(alignment: .leading) {
+            Divider().opacity(0.6)
+            if let progress = model.todayProgress {
+                GeometryReader { geo in
+                    Capsule()
+                        .fill(progress >= 1 ? Color.emerald : accent.color)
+                        .frame(width: max(6, geo.size.width * progress), height: 2)
+                        .animation(DrawerModel.spring, value: progress)
+                }
+                .frame(height: 2)
+            }
+        }
     }
 
     private var footer: some View {
@@ -145,9 +180,9 @@ private struct FilterBar: View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal) {
                 HStack(spacing: 3) {
-                    pill(nil)
-                    ForEach(model.filterTags, id: \.self) { tag in
-                        pill(tag).contextMenu {
+                    pill(nil, slot: 1)
+                    ForEach(Array(model.filterTags.enumerated()), id: \.element) { idx, tag in
+                        pill(tag, slot: idx + 2).contextMenu {
                             Button("Edit Tag…") { model.editTag(tag) }
                             Button("Manage Tags…") { model.manageTags() }
                         }
@@ -162,7 +197,7 @@ private struct FilterBar: View {
         .padding(.bottom, 10)
     }
 
-    private func pill(_ tag: String?) -> some View {
+    private func pill(_ tag: String?, slot: Int) -> some View {
         let selected = model.filter == tag
         let count = model.store.activeCount(tag: tag)
         return Button {
@@ -181,6 +216,7 @@ private struct FilterBar: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
+        .help(slot <= 9 ? "\(tag ?? "All") · ⌘\(slot)" : (tag ?? "All"))
         .accessibilityAddTraits(selected ? .isSelected : [])
         .id(tag ?? "")
     }
@@ -260,6 +296,10 @@ private struct SettingsPane: View {
                             .disabled(!settings.showEdgeTab)
                             .opacity(settings.showEdgeTab ? 1 : 0.45)
                         hairline
+                        toggle("Show focus in menu bar", Binding(get: { settings.showFocusInMenuBar }, set: { settings.showFocusInMenuBar = $0 }))
+                        hairline
+                        toggle("Completion sounds", Binding(get: { settings.completionSounds }, set: { settings.completionSounds = $0 }))
+                        hairline
                         toggle("Clear completed (24h)", Binding(get: { settings.autoArchive }, set: { model.setAutoArchive($0) }))
                         hairline
                         toggle("Launch at Login", Binding(get: { model.launchAtLogin }, set: { model.setLaunchAtLogin($0) }))
@@ -280,6 +320,8 @@ private struct SettingsPane: View {
                     }
 
                     section("Data") {
+                        SettingsRow(title: "Copy Done Today", symbol: "checkmark.circle") { model.copyDoneToday() }
+                        hairline
                         SettingsRow(title: "Copy All as Markdown", symbol: "doc.on.doc") { model.copyMarkdown() }
                         hairline
                         SettingsRow(title: "Export Markdown…", symbol: "square.and.arrow.up") { model.closeSettings(); model.onExport() }

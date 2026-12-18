@@ -65,6 +65,27 @@ public final class TaskStore {
             .sorted { $0.completedAt! > $1.completedAt! }
     }
 
+    /// Tasks completed on the current calendar day, most recently finished first.
+    public func doneToday(tag: String? = nil, calendar: Calendar = .current) -> [TaskItem] {
+        let today = now()
+        return completed(tag: tag).filter {
+            guard let completedAt = $0.completedAt else { return false }
+            return calendar.isDate(completedAt, inSameDayAs: today)
+        }
+    }
+
+    /// Clean Markdown bullet list of tasks finished today, ready for standups or end-of-day recaps.
+    public func doneTodayMarkdown(tag: String? = nil, calendar: Calendar = .current) -> String {
+        let items = doneToday(tag: tag, calendar: calendar).reversed()
+        guard !items.isEmpty else { return "" }
+        return items.map { item in
+            if tag == nil, let t = item.tag {
+                return "- [x] \(item.text) (#\(t))"
+            }
+            return "- [x] \(item.text)"
+        }.joined(separator: "\n")
+    }
+
     // MARK: Tags
 
     public func availableTagName(_ input: String, replacing original: String? = nil) -> String? {

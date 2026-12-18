@@ -149,6 +149,8 @@ enum DrawerWidth: String, CaseIterable, Identifiable {
 final class AppSettings {
     var hoverToPeek: Bool { didSet { defaults.set(hoverToPeek, forKey: "hoverToPeek") } }
     var showEdgeTab: Bool { didSet { defaults.set(showEdgeTab, forKey: "showEdgeTab"); notifyObservers() } }
+    var showFocusInMenuBar: Bool { didSet { defaults.set(showFocusInMenuBar, forKey: "showFocusInMenuBar"); notifyObservers() } }
+    var completionSounds: Bool { didSet { defaults.set(completionSounds, forKey: "completionSounds") } }
     var autoArchive: Bool { didSet { defaults.set(autoArchive, forKey: "autoArchive") } }
     /// Keeps the drawer open when clicking elsewhere.
     var keepOpen: Bool { didSet { defaults.set(keepOpen, forKey: "keepOpen") } }
@@ -168,10 +170,13 @@ final class AppSettings {
         defaults.register(defaults: [
             "autoArchive": true,
             "showEdgeTab": true,
+            "completionSounds": true,
             "handlePosition": 0.5,
         ])
         hoverToPeek = defaults.bool(forKey: "hoverToPeek")
         showEdgeTab = defaults.bool(forKey: "showEdgeTab")
+        showFocusInMenuBar = defaults.bool(forKey: "showFocusInMenuBar")
+        completionSounds = defaults.bool(forKey: "completionSounds")
         autoArchive = defaults.bool(forKey: "autoArchive")
         keepOpen = defaults.bool(forKey: "keepOpen")
         shortcut = defaults.data(forKey: "shortcut").flatMap { try? JSONDecoder().decode(Shortcut.self, from: $0) } ?? .standard

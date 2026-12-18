@@ -47,6 +47,10 @@ final class HandleController {
 
     func setCount(_ count: Int) { view.setCount(count) }
 
+    func updateAmbient(count: Int, focusTitle: String?, timerProgress: Double?, timerLabel: String?) {
+        view.updateAmbient(count: count, focusTitle: focusTitle, timerProgress: timerProgress, timerLabel: timerLabel)
+    }
+
     func setHidden(_ hide: Bool) {
         drawerOpen = hide
         applyVisibility(animated: true)
@@ -120,15 +124,22 @@ private final class HandleView: NSView {
     private static let idleWidth: CGFloat = 17
     private let tab = NSVisualEffectView()
     private let border = CAShapeLayer()
+    private let barTrack = CALayer()
     private let bar = CALayer()
+    private let focusDot = CALayer()
     private let count = NSTextField(labelWithString: "")
     private var edge: ScreenEdge
+    private var accentColor: NSColor
+    private var taskCount = 0
+    private var hasFocus = false
+    private var timerProgress: Double?
     private var expanded = false
     private var downPoint: NSPoint?
     private var dragging = false
 
     init(frame: NSRect, edge: ScreenEdge, accent: NSColor) {
         self.edge = edge
+        self.accentColor = accent
         super.init(frame: frame)
         wantsLayer = true
         tab.material = .popover
@@ -142,6 +153,10 @@ private final class HandleView: NSView {
         border.lineWidth = 1
         tab.layer?.addSublayer(border)
 
+        barTrack.cornerRadius = 1.5
+        barTrack.isHidden = true
+        tab.layer?.addSublayer(barTrack)
+
         bar.backgroundColor = accent.cgColor
         bar.cornerRadius = 1.5
         bar.shadowColor = accent.cgColor
@@ -149,6 +164,11 @@ private final class HandleView: NSView {
         bar.shadowRadius = 4
         bar.shadowOffset = .zero
         tab.layer?.addSublayer(bar)
+
+        focusDot.backgroundColor = accent.cgColor
+        focusDot.cornerRadius = 2.25
+        focusDot.isHidden = true
+        tab.layer?.addSublayer(focusDot)
 
         count.font = .monospacedDigitSystemFont(ofSize: 9.5, weight: .bold)
         count.alignment = .center
@@ -164,8 +184,8 @@ private final class HandleView: NSView {
     required init?(coder: NSCoder) { fatalError("not used") }
 
     func setAccent(_ color: NSColor) {
-        bar.backgroundColor = color.cgColor
-        bar.shadowColor = color.cgColor
+        accentColor = color
+        applyBarStyle()
     }
 
     func setEdge(_ newEdge: ScreenEdge) {
@@ -176,10 +196,40 @@ private final class HandleView: NSView {
     }
 
     func setCount(_ n: Int) {
+        updateAmbient(count: n, focusTitle: hasFocus ? "" : nil, timerProgress: timerProgress, timerLabel: nil)
+    }
+
+    func updateAmbient(count n: Int, focusTitle: String?, timerProgress progress: Double?, timerLabel: String?) {
+        taskCount = n
+        hasFocus = focusTitle != nil
+        timerProgress = progress
         count.stringValue = n == 0 ? "" : n > 99 ? "99" : "\(n)"
-        toolTip = "\(n) left. Click to open, drag to move"
-        setAccessibilityLabel("Open Sidetuck, \(n) left")
+        var lines: [String] = []
+        if let title = focusTitle, !title.isEmpty {
+            let short = title.count > 44 ? String(title.prefix(43)) + "…" : title
+            if let timerLabel {
+                lines.append("Focus (\(timerLabel)): \(short)")
+            } else {
+                lines.append("Focus: \(short)")
+            }
+        }
+        lines.append(n == 0 ? "All clear. Click to open, drag to move" : "\(n) left. Click to open, drag to move")
+        toolTip = lines.joined(separator: "\n")
+        setAccessibilityLabel(n == 0 ? "Open Sidetuck, all clear" : "Open Sidetuck, \(n) left")
+        applyBarStyle()
         layoutTab(width: tab.frame.width, animated: false)
+    }
+
+    private func applyBarStyle() {
+        let allClear = taskCount == 0 && timerProgress == nil
+        let emerald = NSColor(srgbRed: 16 / 255, green: 185 / 255, blue: 129 / 255, alpha: 0.78)
+        let color = allClear ? emerald : accentColor
+        bar.backgroundColor = color.cgColor
+        bar.shadowColor = color.cgColor
+        bar.shadowOpacity = allClear ? 0.35 : 0.7
+        focusDot.backgroundColor = accentColor.cgColor
+        focusDot.isHidden = !hasFocus || timerProgress != nil
+        barTrack.isHidden = timerProgress == nil
     }
 
     override func accessibilityPerformPress() -> Bool { onClick?(); return true }
@@ -194,6 +244,7 @@ private final class HandleView: NSView {
     private func updateBorderColor() {
         effectiveAppearance.performAsCurrentDrawingAppearance {
             border.strokeColor = NSColor.labelColor.withAlphaComponent(0.16).cgColor
+            barTrack.backgroundColor = NSColor.labelColor.withAlphaComponent(0.16).cgColor
         }
     }
 
@@ -204,7 +255,10 @@ private final class HandleView: NSView {
         let barY = hasCount ? h / 2 - 5 : (h - barHeight) / 2
         let tabFrame = NSRect(x: edge == .right ? bounds.width - width : 0, y: 0, width: width, height: h)
         let countFrame = NSRect(x: -4, y: barY - 20, width: width + 8, height: 14)
-        let barFrame = NSRect(x: (width - 3) / 2, y: barY, width: 3, height: barHeight)
+        let fullBarFrame = NSRect(x: (width - 3) / 2, y: barY, width: 3, height: barHeight)
+        let fillHeight = timerProgress.map { max(3, barHeight * CGFloat(min(max($0, 0), 1))) } ?? barHeight
+        let barFrame = NSRect(x: fullBarFrame.minX, y: fullBarFrame.minY, width: 3, height: fillHeight)
+        let dotFrame = NSRect(x: (width - 4.5) / 2, y: fullBarFrame.maxY + 5, width: 4.5, height: 4.5)
         let borderPath: CGPath = edge == .right
             ? .sideRounded(CGRect(x: 0.5, y: 0.5, width: width + 2, height: h - 1), radius: 9.5, side: .left)
             : .sideRounded(CGRect(x: -2.5, y: 0.5, width: width + 2, height: h - 1), radius: 9.5, side: .right)
@@ -212,14 +266,18 @@ private final class HandleView: NSView {
         if animated {
             tab.animator().frame = tabFrame
             count.animator().frame = countFrame
+            barTrack.frame = fullBarFrame
             bar.frame = barFrame
+            focusDot.frame = dotFrame
             border.path = borderPath
         } else {
             CATransaction.begin()
             CATransaction.setDisableActions(true)
             tab.frame = tabFrame
             count.frame = countFrame
+            barTrack.frame = fullBarFrame
             bar.frame = barFrame
+            focusDot.frame = dotFrame
             border.path = borderPath
             CATransaction.commit()
         }

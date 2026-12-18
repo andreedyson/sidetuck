@@ -129,3 +129,46 @@ struct ColorDot: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
+
+struct TagSuggestionBar: View {
+    let tags: [String]
+    let highlighted: Int
+    let colorForTag: (String) -> Color
+    let onSelect: (String) -> Void
+    @Environment(\.sidetuckAccent) private var accent
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: 4) {
+                ForEach(Array(tags.enumerated()), id: \.element) { index, tag in
+                    let active = index == highlighted
+                    Button { onSelect(tag) } label: {
+                        HStack(spacing: 4) {
+                            Circle().fill(colorForTag(tag)).frame(width: 6, height: 6)
+                            Text("#\(tag)").fontWeight(active ? .semibold : .medium)
+                            if active {
+                                Text("⇥").font(.system(size: 9, weight: .semibold, design: .monospaced)).opacity(0.55)
+                            }
+                        }
+                        .font(.system(size: 11))
+                        .padding(.horizontal, 7).padding(.vertical, 3.5)
+                        .background(
+                            active ? accent.color.opacity(scheme == .dark ? 0.24 : 0.14) : .primary.opacity(0.06),
+                            in: .rect(cornerRadius: 6)
+                        )
+                        .overlay {
+                            if active {
+                                RoundedRectangle(cornerRadius: 6)
+                                    .strokeBorder(accent.color.opacity(0.5), lineWidth: 1)
+                            }
+                        }
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .scrollIndicators(.never)
+    }
+}

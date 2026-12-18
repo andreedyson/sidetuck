@@ -29,8 +29,20 @@ struct QuickAddField: NSViewRepresentable {
         field.placeholderString = "Add a task… #tag"
         field.setAccessibilityLabel("New task")
         field.delegate = context.coordinator
-        field.onFocus = { [model] in model.quickAddFocused = true }
+        field.onFocus = { [model] in
+            model.quickAddFocused = true
+            model.selectedTaskID = nil
+        }
         model.quickAddField = field
+        model.applyQuickAddTag = { [weak field, model] tag in
+            guard let field, let editor = field.currentEditor() as? NSTextView else { return }
+            let cursor = editor.selectedRange().location
+            guard let match = TaskParser.activeTagPrefix(in: editor.string, cursorUTF16: cursor) else { return }
+            let replacement = "#\(tag) "
+            editor.insertText(replacement, replacementRange: match.rangeUTF16)
+            model.quickAddEmpty = editor.string.isEmpty
+            model.clearQuickAddSuggestions()
+        }
         return field
     }
 
@@ -45,14 +57,43 @@ struct QuickAddField: NSViewRepresentable {
         init(_ model: DrawerModel) { self.model = model }
 
         func controlTextDidChange(_ note: Notification) {
-            model.quickAddEmpty = (note.object as? NSTextField)?.stringValue.isEmpty ?? true
+            guard let field = note.object as? NSTextField else { return }
+            model.quickAddEmpty = field.stringValue.isEmpty
+            if let editor = field.currentEditor() as? NSTextView {
+                model.updateQuickAddSuggestions(for: editor.string, cursorUTF16: editor.selectedRange().location)
+            } else {
+                model.clearQuickAddSuggestions()
+            }
         }
-        func controlTextDidEndEditing(_ note: Notification) { model.quickAddFocused = false }
+
+        func controlTextDidEndEditing(_ note: Notification) {
+            model.quickAddFocused = false
+            model.clearQuickAddSuggestions()
+        }
 
         func control(_ control: NSControl, textView: NSTextView, doCommandBy selector: Selector) -> Bool {
+            if !model.quickAddTagSuggestions.isEmpty {
+                switch selector {
+                case #selector(NSResponder.moveDown(_:)):
+                    model.moveQuickAddSuggestion(delta: 1)
+                    return true
+                case #selector(NSResponder.moveUp(_:)):
+                    model.moveQuickAddSuggestion(delta: -1)
+                    return true
+                case #selector(NSResponder.insertTab(_:)), #selector(NSResponder.insertNewline(_:)):
+                    return model.acceptQuickAddSuggestion()
+                default:
+                    break
+                }
+            }
+            if selector == #selector(NSResponder.moveDown(_:)) {
+                model.moveSelection(delta: 1)
+                return true
+            }
             guard selector == #selector(NSResponder.insertNewline(_:)) else { return false }
             model.add(textView.string)
             textView.clearForNextTask()
+            model.clearQuickAddSuggestions()
             return true
         }
     }

@@ -11,6 +11,16 @@ public struct TaskItem: Codable, Identifiable, Equatable, Sendable {
 
     public var isDone: Bool { completedAt != nil }
 
+    /// Returns a compact age badge like `"2d"` for open tasks carried over from an earlier calendar day.
+    public func ageLabel(relativeTo now: Date = Date(), calendar: Calendar = .current) -> String? {
+        guard !isDone else { return nil }
+        let start = calendar.startOfDay(for: createdAt)
+        let today = calendar.startOfDay(for: now)
+        let days = calendar.dateComponents([.day], from: start, to: today).day ?? 0
+        guard days >= 1 else { return nil }
+        return "\(days)d"
+    }
+
     public init(id: UUID = UUID(), text: String, tag: String? = nil, isPinned: Bool = false,
                 createdAt: Date, completedAt: Date? = nil) {
         self.id = id
