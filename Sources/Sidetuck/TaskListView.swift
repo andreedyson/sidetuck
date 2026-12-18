@@ -212,7 +212,6 @@ private struct TaskRow: View {
 
     @ViewState private var hovering = false
     @ViewState private var draft = ""
-    @FocusState private var editorFocused: Bool
     @Environment(\.colorScheme) private var scheme
     @Environment(\.sidetuckAccent) private var accent
 
@@ -290,17 +289,8 @@ private struct TaskRow: View {
     }
 
     private var editor: some View {
-        TextField("Task", text: Binding(get: { draft }, set: { draft = $0 }), axis: .vertical)
-            .textFieldStyle(.plain)
-            .font(.system(size: 13.5))
-            .lineSpacing(2)
-            .focused($editorFocused)
-            .onSubmit { commit() }
-            .onChange(of: editorFocused) { _, focused in if !focused { commit() } }
-            .onAppear {
-                draft = task.text
-                editorFocused = true
-            }
+        TaskEditorField(text: $draft, onCommit: commit)
+            .padding(.top, 0.5)
     }
 
     private var meta: some View {
@@ -362,6 +352,9 @@ private struct TaskRow: View {
         Button("Manage Tags…") { model.manageTags() }
     }
 
-    private func beginEdit() { model.editingID = task.id }
+    private func beginEdit() {
+        draft = task.text
+        model.editingID = task.id
+    }
     private func commit() { model.commitEdit(task, text: draft) }
 }

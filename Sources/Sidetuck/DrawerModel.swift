@@ -245,7 +245,9 @@ final class DrawerModel {
     func focusQuickAdd() {
         // Next turn, so a just-created or just-updated view tree is in the window.
         DispatchQueue.main.async { [weak self] in
-            guard self?.showingTasks == true, let field = self?.quickAddField, let window = field.window, field.currentEditor() == nil else { return }
+            guard self?.showingTasks == true, self?.editingID == nil,
+                  let field = self?.quickAddField, let window = field.window,
+                  field.currentEditor() == nil else { return }
             window.makeFirstResponder(field)
         }
     }
