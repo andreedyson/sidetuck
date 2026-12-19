@@ -111,7 +111,9 @@ final class HandleController {
         guard let area = (screen ?? NSScreen.screens.first)?.visibleFrame else { return }
         let x = settings.edge == .right ? area.maxX - Self.size.width : area.minX
         let y = area.minY + (area.height - Self.size.height) * settings.handlePosition
-        panel.setFrame(NSRect(origin: NSPoint(x: x, y: y), size: Self.size), display: true)
+        let target = NSRect(origin: NSPoint(x: x, y: y), size: Self.size)
+        guard panel.frame != target else { return }
+        panel.setFrame(target, display: true)
     }
 }
 

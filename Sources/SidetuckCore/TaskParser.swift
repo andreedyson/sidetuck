@@ -88,7 +88,8 @@ public enum TaskParser {
 
     /// Extracts HTTP(S) links from task text and returns cleaned display text alongside compact link chips.
     public static func extractLinks(from text: String) -> (displayText: String, links: [TaskLink]) {
-        guard let detector = linkDetector else { return (text, []) }
+        // Fast path: skip NSDataDetector for plain tasks with no URL or domain-like characters.
+        guard text.contains(".") || text.contains("://"), let detector = linkDetector else { return (text, []) }
         let full = NSRange(text.startIndex..., in: text)
         let matches = detector.matches(in: text, options: [], range: full)
         guard !matches.isEmpty else { return (text, []) }

@@ -70,7 +70,7 @@ struct TaskListView: View {
         return VStack(alignment: .leading, spacing: Self.rowSpacing) {
             if let focus = model.focusTask {
                 TaskRow(model: model, task: focus).id(focus.id).transition(.opacity)
-                    .padding(.bottom, 4)
+                    .padding(.bottom, 6)
             }
             if active.isEmpty, model.focusTask == nil {
                 empty
@@ -247,7 +247,12 @@ private struct TaskRow: View {
     private var ageLabel: String? { task.ageLabel() }
     private var parsedLinks: (displayText: String, links: [TaskLink]) { TaskParser.extractLinks(from: task.text) }
     private var hasMeta: Bool { task.tag != nil || task.isPinned || ageLabel != nil }
-    private var showsActions: Bool { (hovering || isSelected) && !isEditing && !isDragging }
+    private var showsActions: Bool {
+        guard !isEditing && !isDragging else { return false }
+        // While navigating with the keyboard, only highlight the selected row so two rows never show actions at once.
+        if model.selectedTaskID != nil { return isSelected }
+        return hovering
+    }
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
@@ -267,9 +272,15 @@ private struct TaskRow: View {
         .padding(.horizontal, 10).padding(.top, 9).padding(.bottom, hasMeta ? 6 : 10)
         .background(background, in: .rect(cornerRadius: 10))
         .overlay {
-            if isSelected {
+            if isEditing {
+                RoundedRectangle(cornerRadius: 10)
+                    .strokeBorder(accent.color.opacity(0.65), lineWidth: 1.25)
+            } else if isSelected {
                 RoundedRectangle(cornerRadius: 10)
                     .strokeBorder(accent.color.opacity(0.55), lineWidth: 1.25)
+            } else if task.isPinned {
+                RoundedRectangle(cornerRadius: 10)
+                    .strokeBorder(accent.color.opacity(scheme == .dark ? 0.34 : 0.24), lineWidth: 1)
             }
         }
         .background {
@@ -335,7 +346,7 @@ private struct TaskRow: View {
                     .padding(.top, 0.5)
             }
             if !extracted.links.isEmpty {
-                HStack(spacing: 5) {
+                WrapLayout(spacing: 5, lineSpacing: 4) {
                     ForEach(extracted.links, id: \.self) { link in
                         Button { NSWorkspace.shared.open(link.url) } label: {
                             HStack(spacing: 3) {
@@ -395,7 +406,13 @@ private struct TaskRow: View {
                 Text("FOCUS NEXT").font(.system(size: 9.5, weight: .bold)).tracking(0.3)
                     .foregroundStyle(accent.badge(for: scheme))
                     .padding(.leading, task.tag == nil ? 0 : 4).fixedSize()
-                focusTimerControl
+                FocusTimerControl(
+                    timer: model.focusTimerState,
+                    hovering: hovering,
+                    onStart: { model.startFocusTimer(minutes: $0) },
+                    onTogglePause: { model.toggleFocusTimerPause() },
+                    onStop: { model.stopFocusTimer() }
+                )
             }
             if let age = ageLabel {
                 Text(age)
@@ -410,53 +427,6 @@ private struct TaskRow: View {
         }
         .font(.system(size: 11))
         .frame(height: 20)
-    }
-
-    @ViewBuilder private var focusTimerControl: some View {
-        if let label = model.focusTimerLabel {
-            HStack(spacing: 3) {
-                Button { model.toggleFocusTimerPause() } label: {
-                    HStack(spacing: 3) {
-                        Image(systemName: model.focusTimerPaused ? "play.fill" : "pause.fill")
-                            .font(.system(size: 7.5, weight: .bold))
-                        Text(label).font(.system(size: 10, weight: .semibold).monospacedDigit())
-                    }
-                    .foregroundStyle(accent.badge(for: scheme))
-                    .padding(.horizontal, 6).padding(.vertical, 2)
-                    .background(accent.color.opacity(scheme == .dark ? 0.22 : 0.14), in: .capsule)
-                    .contentShape(.capsule)
-                }
-                .buttonStyle(.plain)
-                .help(model.focusTimerPaused ? "Resume timer" : "Pause timer")
-
-                Button { model.stopFocusTimer() } label: {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 8, weight: .bold))
-                        .foregroundStyle(.primary.opacity(0.5))
-                        .frame(width: 16, height: 16)
-                        .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .help("Stop timer")
-            }
-            .padding(.leading, 3)
-        } else {
-            Menu {
-                Button("15 min") { model.startFocusTimer(minutes: 15) }
-                Button("25 min") { model.startFocusTimer(minutes: 25) }
-                Button("50 min") { model.startFocusTimer(minutes: 50) }
-            } label: {
-                Image(systemName: "timer")
-                    .font(.system(size: 10.5, weight: .medium))
-                    .foregroundStyle(accent.badge(for: scheme).opacity(hovering ? 1 : 0.72))
-                    .frame(width: 18, height: 18)
-                    .contentShape(.rect)
-            }
-            .menuStyle(.borderlessButton).menuIndicator(.hidden).controlSize(.small)
-            .frame(width: 18)
-            .help("Start focus timer")
-            .padding(.leading, 2)
-        }
     }
 
     private var actions: some View {
@@ -500,4 +470,62 @@ private struct TaskRow: View {
         model.editingID = task.id
     }
     private func commit() { model.commitEdit(task, text: draft) }
+}
+
+/// Isolated timer view so 1-second ticks only redraw this pill, not the parent task list.
+private struct FocusTimerControl: View {
+    let timer: FocusTimerState
+    let hovering: Bool
+    let onStart: (Int) -> Void
+    let onTogglePause: () -> Void
+    let onStop: () -> Void
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.sidetuckAccent) private var accent
+
+    var body: some View {
+        if let label = timer.label {
+            HStack(spacing: 3) {
+                Button(action: onTogglePause) {
+                    HStack(spacing: 3) {
+                        Image(systemName: timer.isPaused ? "play.fill" : "pause.fill")
+                            .font(.system(size: 7.5, weight: .bold))
+                        Text(label).font(.system(size: 10, weight: .semibold).monospacedDigit())
+                    }
+                    .foregroundStyle(accent.badge(for: scheme))
+                    .padding(.horizontal, 6).padding(.vertical, 2)
+                    .background(accent.color.opacity(scheme == .dark ? 0.22 : 0.14), in: .capsule)
+                    .contentShape(.capsule)
+                }
+                .buttonStyle(.plain)
+                .help(timer.isPaused ? "Resume timer" : "Pause timer")
+
+                Button(action: onStop) {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 8, weight: .bold))
+                        .foregroundStyle(.primary.opacity(0.5))
+                        .frame(width: 16, height: 16)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .help("Stop timer")
+            }
+            .padding(.leading, 3)
+        } else {
+            Menu {
+                Button("15 min") { onStart(15) }
+                Button("25 min") { onStart(25) }
+                Button("50 min") { onStart(50) }
+            } label: {
+                Image(systemName: "timer")
+                    .font(.system(size: 10.5, weight: .medium))
+                    .foregroundStyle(accent.badge(for: scheme).opacity(hovering ? 1 : 0.72))
+                    .frame(width: 18, height: 18)
+                    .contentShape(.rect)
+            }
+            .menuStyle(.borderlessButton).menuIndicator(.hidden).controlSize(.small)
+            .frame(width: 18)
+            .help("Start focus timer")
+            .padding(.leading, 2)
+        }
+    }
 }

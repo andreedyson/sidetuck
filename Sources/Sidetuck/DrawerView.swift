@@ -137,6 +137,10 @@ struct DrawerView: View {
             Circle().fill(model.store.saveError == nil ? Color.emerald : .red).frame(width: 5.5, height: 5.5)
             if let error = model.store.saveError {
                 Text(error).lineLimit(1).truncationMode(.middle).help(error)
+            } else if model.showingTasks, model.editingID != nil {
+                Text("⏎ save  ·  Esc cancel").lineLimit(1)
+            } else if model.showingTasks, model.selectedTaskID != nil {
+                Text("Space done  ·  E edit  ·  P focus  ·  ⌫ del").lineLimit(1)
             } else {
                 Text(["Local", model.activeShortcut?.label ?? "No shortcut", model.settings.keepOpen ? "Pinned" : nil]
                     .compactMap { $0 }.joined(separator: "  ·  "))
@@ -175,6 +179,8 @@ struct DrawerView: View {
 
 private struct FilterBar: View {
     let model: DrawerModel
+    @ViewState private var hasMoreLeft = false
+    @ViewState private var hasMoreRight = false
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -191,6 +197,21 @@ private struct FilterBar: View {
                 .padding(.horizontal, 12)
             }
             .scrollIndicators(.never)
+            .onScrollGeometryChange(for: [Bool].self) { g in
+                let x = g.contentOffset.x + g.contentInsets.leading
+                return [x > 4, x + g.containerSize.width < g.contentSize.width - 4]
+            } action: { _, more in
+                withAnimation(.easeOut(duration: 0.16)) { (hasMoreLeft, hasMoreRight) = (more[0], more[1]) }
+            }
+            .mask {
+                HStack(spacing: 0) {
+                    LinearGradient(colors: [.black.opacity(hasMoreLeft ? 0 : 1), .black], startPoint: .leading, endPoint: .trailing)
+                        .frame(width: 20)
+                    Color.black
+                    LinearGradient(colors: [.black, .black.opacity(hasMoreRight ? 0 : 1)], startPoint: .leading, endPoint: .trailing)
+                        .frame(width: 20)
+                }
+            }
             .onChange(of: model.filter) { _, tag in withAnimation { proxy.scrollTo(tag ?? "", anchor: .center) } }
         }
         .fixedSize(horizontal: false, vertical: true)

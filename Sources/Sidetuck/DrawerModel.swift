@@ -4,6 +4,25 @@ import Observation
 import ServiceManagement
 import SwiftUI
 
+/// Isolated observable state for the 1-second focus timer so ticks only redraw the timer pill.
+@Observable
+final class FocusTimerState {
+    var duration: TimeInterval = 25 * 60
+    var remaining: TimeInterval?
+    var isPaused = false
+
+    var progress: Double? {
+        guard let remaining, duration > 0 else { return nil }
+        return min(max(remaining / duration, 0), 1)
+    }
+
+    var label: String? {
+        guard let remaining else { return nil }
+        let total = max(0, Int(ceil(remaining)))
+        return String(format: "%d:%02d", total / 60, total % 60)
+    }
+}
+
 /// What the drawer is showing right now. Nothing here is saved.
 @Observable
 final class DrawerModel {
@@ -33,10 +52,8 @@ final class DrawerModel {
     var quickAddEmpty = true
     var quickAddTagSuggestions: [String] = []
     var quickAddSuggestionIndex = 0
-    /// Focus timer for the pinned Focus Next task.
-    var focusTimerDuration: TimeInterval = 25 * 60
-    var focusTimerRemaining: TimeInterval?
-    var focusTimerPaused = false
+    /// Focus timer for the pinned Focus Next task (isolated so 1s ticks don't redraw the task list).
+    let focusTimerState = FocusTimerState()
     /// nil when the saved shortcut couldn't be registered.
     var activeShortcut: Shortcut?
     var isRecordingShortcut = false
@@ -84,16 +101,8 @@ final class DrawerModel {
         return Double(done) / Double(total)
     }
 
-    var focusTimerProgress: Double? {
-        guard let remaining = focusTimerRemaining, focusTimerDuration > 0 else { return nil }
-        return min(max(remaining / focusTimerDuration, 0), 1)
-    }
-
-    var focusTimerLabel: String? {
-        guard let remaining = focusTimerRemaining else { return nil }
-        let total = max(0, Int(ceil(remaining)))
-        return String(format: "%d:%02d", total / 60, total % 60)
-    }
+    var focusTimerProgress: Double? { focusTimerState.progress }
+    var focusTimerLabel: String? { focusTimerState.label }
 
     /// Pinned filters stay available even with no open tasks.
     var filterTags: [String] {
@@ -348,17 +357,17 @@ final class DrawerModel {
     func startFocusTimer(minutes: Int = 25) {
         guard focusTask != nil else { return }
         focusTimer?.invalidate()
-        focusTimerDuration = TimeInterval(minutes * 60)
-        focusTimerRemaining = focusTimerDuration
-        focusTimerPaused = false
+        focusTimerState.duration = TimeInterval(minutes * 60)
+        focusTimerState.remaining = focusTimerState.duration
+        focusTimerState.isPaused = false
         scheduleFocusTick()
         onAmbientChange()
     }
 
     func toggleFocusTimerPause() {
-        guard focusTimerRemaining != nil else { return }
-        focusTimerPaused.toggle()
-        if focusTimerPaused {
+        guard focusTimerState.remaining != nil else { return }
+        focusTimerState.isPaused.toggle()
+        if focusTimerState.isPaused {
             focusTimer?.invalidate()
             focusTimer = nil
         } else {
@@ -368,24 +377,24 @@ final class DrawerModel {
     }
 
     func stopFocusTimer() {
-        guard focusTimerRemaining != nil || focusTimer != nil else { return }
+        guard focusTimerState.remaining != nil || focusTimer != nil else { return }
         focusTimer?.invalidate()
         focusTimer = nil
-        focusTimerRemaining = nil
-        focusTimerPaused = false
+        focusTimerState.remaining = nil
+        focusTimerState.isPaused = false
         onAmbientChange()
     }
 
     private func scheduleFocusTick() {
         focusTimer?.invalidate()
         focusTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
-            guard let self, let remaining = self.focusTimerRemaining, !self.focusTimerPaused else { return }
+            guard let self, let remaining = self.focusTimerState.remaining, !self.focusTimerState.isPaused else { return }
             if remaining <= 1 {
                 self.stopFocusTimer()
                 self.playCompletionSound(allClear: true)
                 self.show("Focus session complete")
             } else {
-                self.focusTimerRemaining = remaining - 1
+                self.focusTimerState.remaining = remaining - 1
                 self.onAmbientChange()
             }
         }
